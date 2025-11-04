@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - EcanTech Esolutions</title>
+
+    <!-- Supabase JS Library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+    <!-- Login Section -->
+    <div class="login-container" id="login-container">
+        <form id="login-form" class="admin-form">
+            <h2>EcanTech Admin Login</h2>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" required autocomplete="email">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required autocomplete="current-password">
+            </div>
+            <p id="login-error" class="error-message"></p>
+            <button type="submit" class="btn btn-primary">Login</button>
+        </form>
+    </div>
+
+    <!-- Main Admin Panel (Hidden by default) -->
+    <div class="admin-panel" id="admin-panel" style="display: none;">
+        <header class="admin-header">
+            <div class="header-info">
+                <h1>EcanTech Admin Panel</h1>
+                <p id="user-email" class="user-email"></p>
+            </div>
+            <button id="logout-btn" class="btn btn-secondary">Logout</button>
+        </header>
+
+        <div class="admin-content">
+
+            <!-- Products Management -->
+            <section class="admin-section">
+                <h2>Manage Products</h2>
+                <form id="product-form" class="admin-form">
+                    <input type="hidden" id="product-id">
+                    <div class="form-group">
+                        <label for="product-name">Product Name</label>
+                        <input type="text" id="product-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-desc">Description</label>
+                        <textarea id="product-desc" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-image">Image URL</label>
+                        <input type="url" id="product-image" placeholder="https://images.unsplash.com/..." required>
+                    </div>
+                    <div class="form-group-row">
+                        <div class="form-group">
+                            <label for="product-github">GitHub Link (Optional)</label>
+                            <input type="url" id="product-github" placeholder="https://github.com/...">
+                        </div>
+                        <div class="form-group">
+                            <label for="product-download">Download Link (Optional)</label>
+                            <input type="url" id="product-download" placeholder="https://github.com/releases/...">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="product-submit-btn">Add Product</button>
+                    <button type="button" class="btn btn-secondary" id="product-cancel-btn" style="display: none;">Cancel Edit</button>
+                </form>
+
+                <h3>Current Products</h3>
+                <div id="product-list" class="item-list">
+                    <!-- Product items will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Jobs Management -->
+            <section class="admin-section">
+                <h2>Manage Jobs</h2>
+                <form id="job-form" class="admin-form">
+                    <input type="hidden" id="job-id">
+                    <div class="form-group">
+                        <label for="job-title">Job Title</label>
+                        <input type="text" id="job-title" required>
+                    </div>
+                    <div class="form-group-row">
+                        <div class="form-group">
+                            <label for="job-type">Job Type</label>
+                            <select id="job-type">
+                                <option value="Full-time">Full-time</option>
+                                <option value="Part-time">Part-time</option>
+                                <option value="Internship">Internship</option>
+                                <option value="Contract">Contract</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="job-location">Location</label>
+                            <input type="text" id="job-location" placeholder="e.g., Remote" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="job-desc">Description</label>
+                        <textarea id="job-desc" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="job-submit-btn">Add Job</button>
+                    <button type="button" class="btn btn-secondary" id="job-cancel-btn" style="display: none;">Cancel Edit</button>
+                </form>
+
+                <h3>Current Jobs</h3>
+                <div id="job-list" class="item-list">
+                    <!-- Job items will be loaded here -->
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

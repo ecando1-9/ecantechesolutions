@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>EcanTech Esolutions - Connecting Innovation with Smart Solutions</title>
 
-    <meta name="description" content="EcanTech Esolutions offers expert software development, IT consulting, cloud solutions, and automation services.">
-    <meta name="keywords" content="EcanTech Esolutions, Software Development, IT Consulting, Digital Solutions, Automation, Business Technology">
+    <meta name="description" content="EcanTech Esolutions: Expert software development, IT consulting, digital solutions, and innovative in-house products.">
+    <meta name="keywords" content="EcanTech Esolutions, Software Development, IT Consulting, Our Products, Tech Careers, Automation">
     <meta name="author" content="EcanTech Esolutions">
 
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
@@ -14,6 +14,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
 </head>
@@ -26,6 +30,7 @@
                 <li><a href="#home" class="nav-link">Home</a></li>
                 <li><a href="#about" class="nav-link">About</a></li>
                 <li><a href="#services" class="nav-link">Services</a></li>
+                <li><a href="#products" class="nav-link">Products</a></li>
                 <li><a href="#careers" class="nav-link">Careers</a></li>
                 <li><a href="#contact" class="nav-link">Contact</a></li>
             </ul>
@@ -40,7 +45,7 @@
     <main>
 
         <section id="home" class="hero">
-            <div class="container hero-content fade-in">
+            <div class="container hero-content" data-aos="fade-in">
                 <h1 class="hero-title">EcanTech Esolutions</h1>
                 <p class="hero-tagline">Connecting Innovation with Smart Solutions</p>
                 <a href="#contact" class="btn btn-primary">Get Started</a>
@@ -48,7 +53,7 @@
         </section>
 
         <section id="about" class="about-section">
-            <div class="container fade-in">
+            <div class="container" data-aos="fade-up">
                 <h2 class="section-title">About Us</h2>
                 <p class="section-subtitle">
                     At EcanTech Esolutions, our mission is to drive business success through cutting-edge technology. We believe in the power of innovation, unwavering reliability, and a client-focused approach to deliver smart, efficient solutions that solve real-world challenges and create lasting value.
@@ -57,22 +62,22 @@
         </section>
 
         <section id="services" class="services-section">
-            <div class="container fade-in">
+            <div class="container" data-aos="fade-up">
                 <h2 class="section-title">Our Services</h2>
                 <div class="service-grid">
-                    <div class="service-card">
+                    <div class="service-card" data-aos="fade-up" data-aos-delay="100">
                         <h3>Web & Mobile App Development</h3>
                         <p>Custom, high-performance applications built for scale and exceptional user experience across all devices.</p>
                     </div>
-                    <div class="service-card">
+                    <div class="service-card" data-aos="fade-up" data-aos-delay="200">
                         <h3>Cloud & DevOps Solutions</h3>
                         <p>Streamline your infrastructure, automate deployment pipelines, and accelerate delivery with our expert cloud services.</p>
                     </div>
-                    <div class="service-card">
+                    <div class="service-card" data-aos="fade-up" data-aos-delay="300">
                         <h3>AI & Automation</h3>
                         <p>Integrate intelligent automation and machine learning to boost efficiency, reduce costs, and unlock new insights.</p>
                     </div>
-                    <div class="service-card">
+                    <div class="service-card" data-aos="fade-up" data-aos-delay="400">
                         <h3>IT Consulting & Support</h3>
                         <p>Strategic guidance and reliable 24/7 support to align your technology with your long-term business goals.</p>
                     </div>
@@ -80,56 +85,32 @@
             </div>
         </section>
 
-        <section id="careers" class="careers-section">
-            <div class="container fade-in">
-                <h2 class="section-title">Join Our Team</h2>
-                <p class="section-subtitle">We're always looking for talented people. Check out our open positions.</p>
-                
-                <div class="job-grid">
-                    <div class="job-card">
-                        <h3>Frontend Developer</h3>
-                        <p><strong>Location:</strong> Remote<br><strong>Experience:</strong> 2+ years React, Vue, or Svelte.</p>
-                        <a href="#apply-form" class="btn btn-secondary apply-btn">Apply Now</a>
-                    </div>
-                    <div class="job-card">
-                        <h3>Backend Developer</h3>
-                        <p><strong>Location:</strong> Hybrid/Office<br><strong>Experience:</strong> 3+ years Node.js, Python, or Go.</p>
-                        <a href="#apply-form" class="btn btn-secondary apply-btn">Apply Now</a>
-                    </div>
-                    <div class="job-card">
-                        <h3>UI/UX Designer</h3>
-                        <p><strong>Location:</strong> Remote<br><strong>Experience:</strong> Strong portfolio in Figma/Sketch.</p>
-                        <a href="#apply-form" class="btn btn-secondary apply-btn">Apply Now</a>
-                    </div>
+        <section id="products" class="products-section">
+            <div class="container" data-aos="fade-up">
+                <h2 class="section-title">Our Products</h2>
+                <p class="section-subtitle">
+                    Explore our innovative in-house solutions designed for modern needs.
+                </p>
+                <div id="product-grid" class="product-grid">
+                    <p class="loading-placeholder">Loading products...</p>
                 </div>
-
-                <div id="apply-form" class="form-container">
-                    <h3>Apply for a Position</h3>
-                    <form id="application-form">
-                        <div class="form-group">
-                            <label for="apply-name">Your Name</label>
-                            <input type="text" id="apply-name" name="name" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="apply-email">Your Email</label>
-                            <input type="email" id="apply-email" name="email" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="apply-position">Position Applying For</label>
-                            <input type="text" id="apply-position" name="position" placeholder="e.g., Frontend Developer">
-                        </div>
-                        <div class="form-group">
-                            <label for="apply-message">Message / Cover Letter (Optional)</label>
-                            <textarea id="apply-message" name="message" rows="4"></textarea>
-                        </div>
-                        <button type="submit" class="btn btn-primary">Submit Application</button>
-                    </form>
+            </div>
+        </section>
+        
+        <section id="careers" class="careers-section">
+            <div class="container" data-aos="fade-up">
+                <h2 class="section-title">Join Our Team</h2>
+                <p class="section-subtitle">
+                    We’re looking for talented and passionate people to join our journey.
+                </p>
+                <div id="job-grid" class="job-grid">
+                    <p class="loading-placeholder">Loading open positions...</p>
                 </div>
             </div>
         </section>
 
         <section id="contact" class="contact-section">
-            <div class="container fade-in">
+            <div class="container" data-aos="fade-up">
                 <h2 class="section-title">Get In Touch</h2>
                 <div class="contact-grid">
                     <div class="contact-info">
@@ -172,7 +153,6 @@
                 </div>
             </div>
         </section>
-
     </main>
 
     <footer class="footer">
@@ -181,6 +161,33 @@
         </div>
     </footer>
 
+    <div class="modal-overlay" id="job-modal-overlay">
+        <div class="modal-content" id="job-modal">
+            <button class="modal-close" id="modal-close-btn">&times;</button>
+            <div class="form-container" style="background-color: transparent; padding: 0;">
+                <h3>Apply for Position</h3>
+                <p id="modal-job-title" style="text-align: center; color: var(--primary-blue); font-weight: 600; margin-top: -1rem; margin-bottom: 2rem;"></p>
+                <form id="application-form">
+                    <div class="form-group">
+                        <label for="apply-name">Your Name</label>
+                        <input type="text" id="apply-name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="apply-email">Your Email</label>
+                        <input type="email" id="apply-email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="apply-message">Message / Cover Letter (Optional)</label>
+                        <textarea id="apply-message" name="message" rows="4"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Application</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

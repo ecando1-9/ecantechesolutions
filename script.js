@@ -1,17 +1,169 @@
 document.addEventListener("DOMContentLoaded", function() {
 
+    // --- Supabase Client Setup ---
+    const SUPABASE_URL = 'https://udqjtjknqofraonzffgc.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkcWp0amtucW9mcmFvbnpmZmdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjIyNzgyNzUsImV4cCI6MjA3Nzg1NDI3NX0.BNQ7fcdnCusCn6iQ0_I-g0SaVuQzpO_VX_xrF5hysXo';
+
+    // Initialize the Supabase client
+    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+
+    // --- SVG Icons for Buttons ---
+    const ICONS = {
+        github: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.108-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.91 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg> GitHub`,
+        download: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg> Download`
+    };
+
+    // --- Dynamic Content Rendering ---
+    async function renderProducts() {
+        const grid = document.getElementById('product-grid');
+        if (!grid) return;
+        
+        // Fetch data from Supabase
+        const { data: products, error } = await supabase
+            .from('products')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+        if (error) {
+            console.error('Error fetching products:', error.message);
+            grid.innerHTML = '<p class="loading-placeholder">Error loading products.</p>';
+            return;
+        }
+
+        if (products.length === 0) {
+            grid.innerHTML = '<p class="loading-placeholder">No products are currently listed. Check back soon!</p>';
+            return;
+        }
+
+        grid.innerHTML = ''; // Clear placeholder
+        products.forEach((product, index) => {
+            const githubBtn = product.githubLink ? `<a href="${product.githubLink}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-icon">${ICONS.github}</a>` : '';
+            const downloadBtn = product.downloadLink ? `<a href="${product.downloadLink}" target="_blank" class="btn btn-secondary btn-icon">${ICONS.download}</a>` : '';
+
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.setAttribute('data-aos', 'fade-up');
+            card.setAttribute('data-aos-delay', (index * 100) % 300);
+            card.innerHTML = `
+                <img src="${product.imageUrl}" alt="${product.name}" class="product-image">
+                <div class="product-content">
+                    <h3>${product.name}</h3>
+                    <p>${product.description}</p>
+                    <div class="product-links">
+                        ${githubBtn}
+                        ${downloadBtn}
+                    </div>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    async function renderJobs() {
+        const grid = document.getElementById('job-grid');
+        if (!grid) return;
+
+        // Fetch data from Supabase
+        const { data: jobs, error } = await supabase
+            .from('jobs')
+            .select('*')
+            .order('created_at', { ascending: false });
+        
+        if (error) {
+            console.error('Error fetching jobs:', error.message);
+            grid.innerHTML = '<p class="loading-placeholder">Error loading positions.</p>';
+            return;
+        }
+
+        if (jobs.length === 0) {
+            grid.innerHTML = '<p class="loading-placeholder">There are no open positions at this time. Please check back later.</p>';
+            return;
+        }
+        
+        grid.innerHTML = ''; // Clear placeholder
+        jobs.forEach((job, index) => {
+            const card = document.createElement('div');
+            card.className = 'job-card';
+            card.setAttribute('data-aos', 'fade-up');
+            card.setAttribute('data-aos-delay', (index * 100) % 300);
+            card.innerHTML = `
+                <div class="job-card-content">
+                    <h3>${job.title}</h3>
+                    <div class="job-meta">
+                        <span class="job-type">${job.type}</span>
+                        <span class="job-location">${job.location}</span>
+                    </div>
+                    <p>${job.description}</p>
+                </div>
+                <button class="btn btn-primary apply-btn" data-job-title="${job.title}">Apply Now</button>
+            `;
+            grid.appendChild(card);
+        });
+        
+        // Re-attach modal listeners after rendering
+        attachModalListeners();
+    }
+
+    // --- Job Application Modal ---
+    const modalOverlay = document.getElementById('job-modal-overlay');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+    const applicationForm = document.getElementById('application-form');
+    const modalJobTitle = document.getElementById('modal-job-title');
+
+    function openModal(jobTitle) {
+        if (modalOverlay) {
+            modalJobTitle.textContent = jobTitle;
+            modalOverlay.classList.add('active');
+        }
+    }
+
+    function closeModal() {
+        if (modalOverlay) {
+            modalOverlay.classList.remove('active');
+            applicationForm.reset();
+        }
+    }
+
+    function attachModalListeners() {
+        document.querySelectorAll('.apply-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                openModal(btn.dataset.jobTitle);
+            });
+        });
+    }
+
+    if (modalCloseBtn) {
+        modalCloseBtn.addEventListener('click', closeModal);
+    }
+    if (modalOverlay) {
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                closeModal();
+            }
+        });
+    }
+    
+    if (applicationForm) {
+        applicationForm.addEventListener("submit", function(e) {
+            e.preventDefault();
+            alert("Thank you! Your application has been submitted.");
+            closeModal();
+        });
+    }
+
     // --- Mobile Navigation Toggle ---
     const menuToggle = document.querySelector(".menu-toggle");
     const navLinks = document.querySelector(".nav-links");
     const navLinkItems = document.querySelectorAll(".nav-link");
 
-    // Toggle menu on burger click
-    menuToggle.addEventListener("click", () => {
-        navLinks.classList.toggle("active");
-        menuToggle.classList.toggle("active");
-    });
+    if (menuToggle) {
+        menuToggle.addEventListener("click", () => {
+            navLinks.classList.toggle("active");
+            menuToggle.classList.toggle("active");
+        });
+    }
 
-    // Close menu when a nav link is clicked (for single-page nav)
     navLinkItems.forEach(link => {
         link.addEventListener("click", () => {
             if (navLinks.classList.contains("active")) {
@@ -21,48 +173,22 @@ document.addEventListener("DOMContentLoaded", function() {
         });
     });
 
-    // --- Form Submission (No Backend) ---
+    // --- Contact Form (No Backend) ---
     const contactForm = document.getElementById("contact-form");
-    const applicationForm = document.getElementById("application-form");
-
     if (contactForm) {
         contactForm.addEventListener("submit", function(e) {
-            e.preventDefault(); // Prevent actual submission
+            e.preventDefault();
             alert("Thank you for your message! We will get back to you soon.");
-            contactForm.reset(); // Clear the form
+            contactForm.reset();
         });
     }
 
-    if (applicationForm) {
-        applicationForm.addEventListener("submit", function(e) {
-            e.preventDefault(); // Prevent actual submission
-            alert("Thank you! Your application has been submitted.");
-            applicationForm.reset(); // Clear the form
-        });
-    }
-
-    // --- Fade-in on Scroll Animation ---
-    const fadeElements = document.querySelectorAll(".fade-in");
-
-    const observerOptions = {
-        root: null, // observes intersections relative to the viewport
-        rootMargin: "0px",
-        threshold: 0.1 // 10% of the element must be visible
-    };
-
-    const observerCallback = (entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add("is-visible");
-                observer.unobserve(entry.target); // Stop observing once it's visible
-            }
-        });
-    };
-
-    const scrollObserver = new IntersectionObserver(observerCallback, observerOptions);
-
-    fadeElements.forEach(el => {
-        scrollObserver.observe(el);
+    // --- Initialize App ---
+    renderProducts();
+    renderJobs();
+    AOS.init({
+        duration: 600,
+        once: true,
+        disable: 'mobile'
     });
-
 });
