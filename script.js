@@ -188,7 +188,7 @@ document.addEventListener("DOMContentLoaded", function() {
     renderJobs();
     AOS.init({
         duration: 600,
-        once: true,
-        disable: 'mobile'
+        once: true
+        // ** THE FIX: I have removed 'disable: mobile' **
     });
 });

@@ -28,13 +28,11 @@ document.addEventListener("DOMContentLoaded", function() {
     const jobList = document.getElementById('job-list');
 
     // --- Authentication ---
-
-    // Handle Login
     loginForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const email = document.getElementById('email').value;
         const password = document.getElementById('password').value;
-        loginError.textContent = ''; // Clear previous errors
+        loginError.textContent = ''; 
 
         const { data, error } = await supabase.auth.signInWithPassword({
             email: email,
@@ -45,30 +43,20 @@ document.addEventListener("DOMContentLoaded", function() {
             console.error('Login error:', error.message);
             loginError.textContent = 'Login failed. Please check your email and password.';
         }
-        // The onAuthStateChange listener will handle showing the admin panel
     });
 
-    // Handle Logout
     logoutBtn.addEventListener('click', async () => {
-        const { error } = await supabase.auth.signOut();
-        if (error) {
-            console.error('Logout error:', error.message);
-        }
-        // The onAuthStateChange listener will handle hiding the admin panel
+        await supabase.auth.signOut();
     });
 
-    // Check auth state on load and when it changes
     supabase.auth.onAuthStateChange((event, session) => {
         if (session && session.user) {
-            // User is logged in
             loginContainer.style.display = 'none';
             adminPanel.style.display = 'block';
             userEmailDisplay.textContent = `Logged in as: ${session.user.email}`;
-            // Load data now that we are authenticated
             renderProducts();
             renderJobs();
         } else {
-            // User is logged out
             loginContainer.style.display = 'flex';
             adminPanel.style.display = 'none';
             userEmailDisplay.textContent = '';
@@ -77,7 +65,6 @@ document.addEventListener("DOMContentLoaded", function() {
 
     // --- Render Functions (Async) ---
     async function renderProducts() {
-        // We can select data because our RLS policy allows public reads
         const { data: products, error } = await supabase
             .from('products')
             .select('*')
@@ -96,12 +83,17 @@ document.addEventListener("DOMContentLoaded", function() {
         products.forEach(product => {
             const item = document.createElement('div');
             item.className = 'admin-item';
+            
+            const viewLink = product.downloadLink || product.githubLink;
+            const viewButton = viewLink ? `<button class="btn btn-view" data-link="${viewLink}">View</button>` : '';
+
             item.innerHTML = `
                 <div class="admin-item-content">
                     <h4>${product.name}</h4>
                     <p>${product.description.substring(0, 50)}...</p>
                 </div>
                 <div class="admin-item-actions">
+                    ${viewButton} 
                     <button class="btn btn-edit" data-id="${product.id}">Edit</button>
                     <button class="btn btn-danger" data-id="${product.id}">Delete</button>
                 </div>
@@ -144,8 +136,6 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     // --- Product CRUD (Async) ---
-    // These functions will now only work if the user is logged in,
-    // thanks to our RLS policies.
     productForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const id = document.getElementById('product-id').value;
@@ -159,14 +149,12 @@ document.addEventListener("DOMContentLoaded", function() {
 
         let error;
         if (id) {
-            // Update existing
             const { error: updateError } = await supabase
                 .from('products')
                 .update(productData)
                 .eq('id', id);
             error = updateError;
         } else {
-            // Add new
             const { error: insertError } = await supabase
                 .from('products')
                 .insert([productData]);
@@ -182,6 +170,11 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
     productList.addEventListener('click', async (e) => {
+        if (e.target.classList.contains('btn-view')) {
+            window.open(e.target.dataset.link, '_blank');
+            return;
+        }
+
         const id = e.target.dataset.id;
         if (!id) return;
 
@@ -261,6 +254,7 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
     jobList.addEventListener('click', async (e) => {
+        // ** THIS IS THE LINE I FIXED **
         const id = e.target.dataset.id;
         if (!id) return;
 
