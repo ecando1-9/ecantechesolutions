@@ -97,13 +97,13 @@ h3 { font-size: 1.25rem; color: var(--light-text); margin-top: 2rem; }
     margin-bottom: 1rem;
 }
 
-/* --- NEW: Admin Panel Layout --- */
+/* --- Admin Panel Layout --- */
 .admin-panel {
     display: flex;
     min-height: 100vh;
 }
 
-/* NEW: Sidebar Styles */
+/* Sidebar Styles */
 .sidebar {
     width: 260px;
     background-color: var(--dark-bg-secondary);
@@ -157,7 +157,7 @@ h3 { font-size: 1.25rem; color: var(--light-text); margin-top: 2rem; }
     padding: 0.6rem 1rem;
 }
 
-/* NEW: Main Content Styles */
+/* Main Content Styles */
 .main-content {
     flex-grow: 1;
     padding: 2.5rem;
@@ -203,10 +203,12 @@ h3 { font-size: 1.25rem; color: var(--light-text); margin-top: 2rem; }
     border-color: var(--primary-blue);
     box-shadow: 0 0 0 2px rgba(0, 170, 255, 0.3);
 }
+
+/* ** THIS IS THE FIX ** */
 .form-group-row {
     display: grid;
-    grid-template-columns: 1fr;
-    gap: 1rem;
+    grid-template-columns: 1fr; /* Default to 1 column */
+    gap: 1.5rem; /* Use the same gap as other form groups */
 }
 
 /* --- Item Lists --- */
@@ -247,6 +249,8 @@ h3 { font-size: 1.25rem; color: var(--light-text); margin-top: 2rem; }
 
 /* Responsive adjustments */
 @media (min-width: 600px) {
+    /* ** THIS IS THE FIX ** */
+    /* On larger screens, go back to 2 columns */
     .form-group-row {
         grid-template-columns: 1fr 1fr;
     }
