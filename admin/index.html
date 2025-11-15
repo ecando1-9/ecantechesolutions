@@ -28,21 +28,23 @@
     </div>
 
     <div class="admin-panel" id="admin-panel" style="display: none;">
-        <header class="admin-header">
-            <div class="header-info">
-                <h1>EcanTech Admin Panel</h1>
-                <p id="user-email" class="user-email"></p>
+        
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>EcanTech Admin</h3>
             </div>
-            <button id="logout-btn" class="btn btn-secondary">Logout</button>
-        </header>
+            <nav class="sidebar-nav">
+                <a href="#products" class="nav-link" id="nav-products">Manage Products</a>
+                <a href="#jobs" class="nav-link" id="nav-jobs">Manage Jobs</a>
+            </nav>
+            <div class="sidebar-footer">
+                <p id="user-email" class="user-email"></p>
+                <button id="logout-btn" class="btn btn-secondary">Logout</button>
+            </div>
+        </aside>
 
-        <nav class="admin-nav">
-            <button class="btn btn-nav" id="show-products-btn">Manage Products</button>
-            <button class="btn btn-nav" id="show-jobs-btn">Manage Jobs</button>
-        </nav>
-
-        <div class="admin-content">
-
+        <main class="main-content">
+            
             <section class="admin-section" id="products-section">
                 <h2>Manage Products</h2>
                 <form id="product-form" class="admin-form">
@@ -59,6 +61,7 @@
                         <label for="product-image">Image URL</label>
                         <input type="url" id="product-image" placeholder="https://images.unsplash.com/..." required>
                     </div>
+                    
                     <div class="form-group-row">
                         <div class="form-group">
                             <label for="product-github">GitHub Link (Optional)</label>
@@ -69,6 +72,12 @@
                             <input type="url" id="product-download" placeholder="https://github.com/releases/...">
                         </div>
                     </div>
+
+                    <div class="form-group">
+                        <label for="product-admin-link">Product Admin Panel Link (Optional)</label>
+                        <input type="url" id="product-admin-link" placeholder="https://dashboard.product.com/...">
+                    </div>
+
                     <button type="submit" class="btn btn-primary" id="product-submit-btn">Add Product</button>
                     <button type="button" class="btn btn-secondary" id="product-cancel-btn" style="display: none;">Cancel Edit</button>
                 </form>
@@ -114,7 +123,7 @@
                     </div>
             </section>
 
-        </div>
+        </main>
     </div>
 
     <script src="/admin/admin.js"></script>

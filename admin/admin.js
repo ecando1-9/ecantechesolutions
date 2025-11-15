@@ -4,7 +4,6 @@ document.addEventListener("DOMContentLoaded", function() {
     const SUPABASE_URL = 'https://udqjtjknqofraonzffgc.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkcWp0amtucW9mcmFvbnpmZmdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjIyNzgyNzUsImV4cCI6MjA3Nzg1NDI3NX0.BNQ7fcdnCusCn6iQ0_I-g0SaVuQzpO_VX_xrF5hysXo';
 
-    // Initialize the Supabase client
     const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     // --- DOM Elements ---
@@ -16,8 +15,8 @@ document.addEventListener("DOMContentLoaded", function() {
     const userEmailDisplay = document.getElementById('user-email');
 
     // NEW: Dashboard Elements
-    const showProductsBtn = document.getElementById('show-products-btn');
-    const showJobsBtn = document.getElementById('show-jobs-btn');
+    const navProducts = document.getElementById('nav-products');
+    const navJobs = document.getElementById('nav-jobs');
     const productsSection = document.getElementById('products-section');
     const jobsSection = document.getElementById('jobs-section');
 
@@ -34,20 +33,35 @@ document.addEventListener("DOMContentLoaded", function() {
     const jobList = document.getElementById('job-list');
 
     // --- NEW: Dashboard Navigation Logic ---
-    showProductsBtn.addEventListener('click', () => {
-        productsSection.classList.add('active');
+    function showSection(sectionId) {
+        // Hide all sections
+        productsSection.classList.remove('active');
         jobsSection.classList.remove('active');
         
-        showProductsBtn.classList.add('active');
-        showJobsBtn.classList.remove('active');
+        // Remove active class from all nav links
+        navProducts.classList.remove('active');
+        navJobs.classList.remove('active');
+
+        // Show the target section
+        if (sectionId === 'products') {
+            productsSection.classList.add('active');
+            navProducts.classList.add('active');
+        } else if (sectionId === 'jobs') {
+            jobsSection.classList.add('active');
+            navJobs.classList.add('active');
+        }
+    }
+
+    navProducts.addEventListener('click', (e) => {
+        e.preventDefault();
+        showSection('products');
+        window.location.hash = 'products'; // Update URL hash
     });
 
-    showJobsBtn.addEventListener('click', () => {
-        jobsSection.classList.add('active');
-        productsSection.classList.remove('active');
-
-        showJobsBtn.classList.add('active');
-        showProductsBtn.classList.remove('active');
+    navJobs.addEventListener('click', (e) => {
+        e.preventDefault();
+        showSection('jobs');
+        window.location.hash = 'jobs'; // Update URL hash
     });
 
 
@@ -78,15 +92,20 @@ document.addEventListener("DOMContentLoaded", function() {
         if (session && session.user) {
             // User is logged in
             loginContainer.style.display = 'none';
-            adminPanel.style.display = 'block';
-            userEmailDisplay.textContent = `Logged in as: ${session.user.email}`;
+            adminPanel.style.display = 'flex'; // Use flex for sidebar layout
+            userEmailDisplay.textContent = session.user.email;
             
             // Load data
             renderProducts();
             renderJobs();
 
-            // Default to showing products view
-            showProductsBtn.click();
+            // Check URL hash to show correct section
+            const hash = window.location.hash.replace('#', '');
+            if (hash === 'jobs') {
+                showSection('jobs');
+            } else {
+                showSection('products'); // Default to products
+            }
 
         } else {
             // User is logged out
@@ -117,9 +136,11 @@ document.addEventListener("DOMContentLoaded", function() {
             const item = document.createElement('div');
             item.className = 'admin-item';
             
-            // This is the "View" button you asked for
             const viewLink = product.downloadLink || product.githubLink;
             const viewButton = viewLink ? `<button class="btn btn-view" data-link="${viewLink}">View</button>` : '';
+
+            // NEW: Add the admin panel button
+            const adminButton = product.adminLink ? `<button class="btn btn-admin-panel" data-link="${product.adminLink}">Panel</button>` : '';
 
             item.innerHTML = `
                 <div class="admin-item-content">
@@ -127,6 +148,7 @@ document.addEventListener("DOMContentLoaded", function() {
                     <p>${product.description.substring(0, 50)}...</p>
                 </div>
                 <div class="admin-item-actions">
+                    ${adminButton}
                     ${viewButton} 
                     <button class="btn btn-edit" data-id="${product.id}">Edit</button>
                     <button class="btn btn-danger" data-id="${product.id}">Delete</button>
@@ -178,7 +200,8 @@ document.addEventListener("DOMContentLoaded", function() {
             description: document.getElementById('product-desc').value,
             imageUrl: document.getElementById('product-image').value,
             githubLink: document.getElementById('product-github').value || null,
-            downloadLink: document.getElementById('product-download').value || null
+            downloadLink: document.getElementById('product-download').value || null,
+            adminLink: document.getElementById('product-admin-link').value || null // NEW: Save admin link
         };
 
         let error;
@@ -204,8 +227,8 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
     productList.addEventListener('click', async (e) => {
-        // This is for the "View" button
-        if (e.target.classList.contains('btn-view')) {
+        // This is for the "View" and "Panel" buttons
+        if (e.target.classList.contains('btn-view') || e.target.classList.contains('btn-admin-panel')) {
             window.open(e.target.dataset.link, '_blank');
             return;
         }
@@ -240,6 +263,7 @@ document.addEventListener("DOMContentLoaded", function() {
             document.getElementById('product-image').value = product.imageUrl;
             document.getElementById('product-github').value = product.githubLink || '';
             document.getElementById('product-download').value = product.downloadLink || '';
+            document.getElementById('product-admin-link').value = product.adminLink || ''; // NEW: Load admin link
             
             productSubmitBtn.textContent = 'Update Product';
             productCancelBtn.style.display = 'inline-block';
@@ -253,7 +277,7 @@ document.addEventListener("DOMContentLoaded", function() {
         productSubmitBtn.textContent = 'Add Product';
         productCancelBtn.style.display = 'none';
     }
-    productCancelBtn.addEventListener('click', resetProductForm);
+    productCancelBtn.addEventListener('click', resetProductform);
 
     // --- Job CRUD (Async) ---
     jobForm.addEventListener('submit', async (e) => {
@@ -281,7 +305,6 @@ document.addEventListener("DOMContentLoaded", function() {
         }
 
         if (error) {
-            // ** THIS IS THE FIXED LINE **
             alert('Error saving job: ' + error.message);
         } else {
             resetJobForm();
