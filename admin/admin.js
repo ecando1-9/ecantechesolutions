@@ -281,7 +281,8 @@ document.addEventListener("DOMContentLoaded", function() {
         }
 
         if (error) {
-            alert('Error saving job: 'D + error.message);
+            // ** THIS IS THE FIXED LINE **
+            alert('Error saving job: ' + error.message);
         } else {
             resetJobForm();
             renderJobs();
