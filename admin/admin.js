@@ -83,6 +83,10 @@ document.addEventListener("DOMContentLoaded", function() {
         products.forEach(product => {
             const item = document.createElement('div');
             item.className = 'admin-item';
+            
+            const viewLink = product.downloadLink || product.githubLink;
+            const viewButton = viewLink ? `<button class="btn btn-view" data-link="${viewLink}">View</button>` : '';
+
             item.innerHTML = `
                 <div class="admin-item-content">
                     <h4>${product.name}</h4>
@@ -99,7 +103,6 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     async function renderJobs() {
-        // ... (Job rendering code is unchanged) ...
         const { data: jobs, error } = await supabase
             .from('jobs')
             .select('*')
@@ -134,7 +137,6 @@ document.addEventListener("DOMContentLoaded", function() {
 
     // --- Product CRUD (Async) ---
     productForm.addEventListener('submit', async (e) => {
-        // ... (This code is unchanged) ...
         e.preventDefault();
         const id = document.getElementById('product-id').value;
         const productData = {
@@ -168,11 +170,15 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
     productList.addEventListener('click', async (e) => {
+        if (e.target.classList.contains('btn-view')) {
+            window.open(e.target.dataset.link, '_blank');
+            return;
+        }
+
         const id = e.target.dataset.id;
         if (!id) return;
 
         if (e.target.classList.contains('btn-danger')) {
-            // ... (Delete logic is unchanged) ...
             if (confirm('Are you sure you want to delete this product?')) {
                 const { error } = await supabase
                     .from('products')
@@ -182,7 +188,6 @@ document.addEventListener("DOMContentLoaded", function() {
                 else renderProducts();
             }
         } else if (e.target.classList.contains('btn-edit')) {
-            // ... (Edit logic is unchanged) ...
             const { data: products, error } = await supabase
                 .from('products')
                 .select('*')
@@ -216,7 +221,6 @@ document.addEventListener("DOMContentLoaded", function() {
     productCancelBtn.addEventListener('click', resetProductForm);
 
     // --- Job CRUD (Async) ---
-    // ... (All Job CRUD logic is unchanged) ...
     jobForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const id = document.getElementById('job-id').value;
@@ -250,6 +254,8 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
     jobList.addEventListener('click', async (e) => {
+        // ** THIS IS THE LINE THAT WAS BROKEN **
+        // It now has only one dot: e.target.dataset.id
         const id = e.target.dataset.id;
         if (!id) return;
 
