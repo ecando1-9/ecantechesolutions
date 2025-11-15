@@ -5,14 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Panel - EcanTech Esolutions</title>
 
-    <!-- Supabase JS Library -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     
     <link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
 
-    <!-- Login Section -->
     <div class="login-container" id="login-container">
         <form id="login-form" class="admin-form">
             <h2>EcanTech Admin Login</h2>
@@ -29,7 +27,6 @@
         </form>
     </div>
 
-    <!-- Main Admin Panel (Hidden by default) -->
     <div class="admin-panel" id="admin-panel" style="display: none;">
         <header class="admin-header">
             <div class="header-info">
@@ -39,10 +36,14 @@
             <button id="logout-btn" class="btn btn-secondary">Logout</button>
         </header>
 
+        <nav class="admin-nav">
+            <button class="btn btn-nav" id="show-products-btn">Manage Products</button>
+            <button class="btn btn-nav" id="show-jobs-btn">Manage Jobs</button>
+        </nav>
+
         <div class="admin-content">
 
-            <!-- Products Management -->
-            <section class="admin-section">
+            <section class="admin-section" id="products-section">
                 <h2>Manage Products</h2>
                 <form id="product-form" class="admin-form">
                     <input type="hidden" id="product-id">
@@ -74,12 +75,10 @@
 
                 <h3>Current Products</h3>
                 <div id="product-list" class="item-list">
-                    <!-- Product items will be loaded here -->
-                </div>
+                    </div>
             </section>
 
-            <!-- Jobs Management -->
-            <section class="admin-section">
+            <section class="admin-section" id="jobs-section">
                 <h2>Manage Jobs</h2>
                 <form id="job-form" class="admin-form">
                     <input type="hidden" id="job-id">
@@ -112,8 +111,7 @@
 
                 <h3>Current Jobs</h3>
                 <div id="job-list" class="item-list">
-                    <!-- Job items will be loaded here -->
-                </div>
+                    </div>
             </section>
 
         </div>

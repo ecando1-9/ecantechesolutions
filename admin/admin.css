@@ -59,6 +59,17 @@ h3 { font-size: 1.25rem; color: var(--light-text); margin-top: 2rem; }
 .btn-danger:hover { background-color: var(--danger); color: var(--white); }
 .btn-edit { background-color: transparent; color: var(--primary-blue); border-color: var(--primary-blue); font-size: 0.9rem; padding: 0.4rem 1rem; }
 .btn-edit:hover { background-color: var(--primary-blue); color: var(--white); }
+.btn-view {
+    background-color: transparent;
+    color: #4d9fff; /* A slightly different blue */
+    border-color: #4d9fff;
+    font-size: 0.9rem;
+    padding: 0.4rem 1rem;
+}
+.btn-view:hover {
+    background-color: #4d9fff;
+    color: var(--white);
+}
 
 
 /* --- Login Page --- */
@@ -101,15 +112,43 @@ h3 { font-size: 1.25rem; color: var(--light-text); margin-top: 2rem; }
     color: var(--medium-text);
     margin: 0;
 }
+
+/* NEW: Admin Nav Styles */
+.admin-nav {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+}
+.btn-nav {
+    flex-grow: 1;
+    font-size: 1.1rem;
+    padding: 1rem;
+    background-color: var(--dark-bg-secondary);
+    border-color: var(--dark-bg-secondary);
+    color: var(--light-text);
+}
+.btn-nav:hover {
+    background-color: var(--primary-blue-dark);
+    border-color: var(--primary-blue-dark);
+    color: var(--white);
+}
+.btn-nav.active {
+    background-color: var(--primary-blue);
+    border-color: var(--primary-blue);
+    color: var(--white);
+}
+
+/* NEW: Hide sections by default */
 .admin-content {
     display: grid;
     grid-template-columns: 1fr;
     gap: 3rem;
 }
-@media (min-width: 992px) {
-    .admin-content {
-        grid-template-columns: 1fr 1fr;
-    }
+.admin-section {
+    display: none; /* Sections are hidden by default */
+}
+.admin-section.active {
+    display: block; /* Show the active section */
 }
 
 /* --- Admin Forms --- */
@@ -147,11 +186,8 @@ h3 { font-size: 1.25rem; color: var(--light-text); margin-top: 2rem; }
 }
 .form-group-row {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
     gap: 1rem;
-}
-.admin-form button[type="submit"] {
-    margin-right: 0.5rem;
 }
 
 /* --- Item Lists --- */
@@ -187,15 +223,12 @@ h3 { font-size: 1.25rem; color: var(--light-text); margin-top: 2rem; }
     display: flex;
     gap: 0.5rem;
     flex-shrink: 0;
+    flex-wrap: wrap; /* Allow buttons to wrap on small screens */
 }
-.btn-view {
-    background-color: transparent;
-    color: #4d9fff; /* A slightly different blue */
-    border-color: #4d9fff;
-    font-size: 0.9rem;
-    padding: 0.4rem 1rem;
-}
-.btn-view:hover {
-    background-color: #4d9fff;
-    color: var(--white);
+
+/* Responsive adjustments */
+@media (min-width: 600px) {
+    .form-group-row {
+        grid-template-columns: 1fr 1fr;
+    }
 }

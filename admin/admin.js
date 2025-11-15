@@ -15,6 +15,12 @@ document.addEventListener("DOMContentLoaded", function() {
     const logoutBtn = document.getElementById('logout-btn');
     const userEmailDisplay = document.getElementById('user-email');
 
+    // NEW: Dashboard Elements
+    const showProductsBtn = document.getElementById('show-products-btn');
+    const showJobsBtn = document.getElementById('show-jobs-btn');
+    const productsSection = document.getElementById('products-section');
+    const jobsSection = document.getElementById('jobs-section');
+
     // Product Form
     const productForm = document.getElementById('product-form');
     const productSubmitBtn = document.getElementById('product-submit-btn');
@@ -26,6 +32,24 @@ document.addEventListener("DOMContentLoaded", function() {
     const jobSubmitBtn = document.getElementById('job-submit-btn');
     const jobCancelBtn = document.getElementById('job-cancel-btn');
     const jobList = document.getElementById('job-list');
+
+    // --- NEW: Dashboard Navigation Logic ---
+    showProductsBtn.addEventListener('click', () => {
+        productsSection.classList.add('active');
+        jobsSection.classList.remove('active');
+        
+        showProductsBtn.classList.add('active');
+        showJobsBtn.classList.remove('active');
+    });
+
+    showJobsBtn.addEventListener('click', () => {
+        jobsSection.classList.add('active');
+        productsSection.classList.remove('active');
+
+        showJobsBtn.classList.add('active');
+        showProductsBtn.classList.remove('active');
+    });
+
 
     // --- Authentication ---
     loginForm.addEventListener('submit', async (e) => {
@@ -43,6 +67,7 @@ document.addEventListener("DOMContentLoaded", function() {
             console.error('Login error:', error.message);
             loginError.textContent = 'Login failed. Please check your email and password.';
         }
+        // onAuthStateChange will handle showing the panel
     });
 
     logoutBtn.addEventListener('click', async () => {
@@ -51,12 +76,20 @@ document.addEventListener("DOMContentLoaded", function() {
 
     supabase.auth.onAuthStateChange((event, session) => {
         if (session && session.user) {
+            // User is logged in
             loginContainer.style.display = 'none';
             adminPanel.style.display = 'block';
             userEmailDisplay.textContent = `Logged in as: ${session.user.email}`;
+            
+            // Load data
             renderProducts();
             renderJobs();
+
+            // Default to showing products view
+            showProductsBtn.click();
+
         } else {
+            // User is logged out
             loginContainer.style.display = 'flex';
             adminPanel.style.display = 'none';
             userEmailDisplay.textContent = '';
@@ -84,6 +117,7 @@ document.addEventListener("DOMContentLoaded", function() {
             const item = document.createElement('div');
             item.className = 'admin-item';
             
+            // This is the "View" button you asked for
             const viewLink = product.downloadLink || product.githubLink;
             const viewButton = viewLink ? `<button class="btn btn-view" data-link="${viewLink}">View</button>` : '';
 
@@ -170,6 +204,7 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
     productList.addEventListener('click', async (e) => {
+        // This is for the "View" button
         if (e.target.classList.contains('btn-view')) {
             window.open(e.target.dataset.link, '_blank');
             return;
@@ -246,7 +281,7 @@ document.addEventListener("DOMContentLoaded", function() {
         }
 
         if (error) {
-            alert('Error saving job: ' + error.message);
+            alert('Error saving job: 'D + error.message);
         } else {
             resetJobForm();
             renderJobs();
@@ -254,8 +289,6 @@ document.addEventListener("DOMContentLoaded", function() {
     });
 
     jobList.addEventListener('click', async (e) => {
-        // ** THIS IS THE LINE THAT WAS BROKEN **
-        // It now has only one dot: e.target.dataset.id
         const id = e.target.dataset.id;
         if (!id) return;
 
