@@ -189,6 +189,31 @@ ul {
     box-shadow: 0 5px 20px rgba(0, 170, 255, 0.1);
 }
 .service-card h3 { font-size: 1.25rem; color: var(--primary-blue); margin-bottom: 1rem; }
+.service-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+.service-text {
+    color: var(--medium-text);
+    font-size: 0.95rem;
+}
+.service-subtitle {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--primary-blue);
+}
+.service-bullets {
+    margin: 0.25rem 0 0.5rem 1.2rem;
+    padding: 0;
+    list-style: disc;
+    color: var(--medium-text);
+    font-size: 0.95rem;
+}
+.service-bullets li {
+    margin-bottom: 0.2rem;
+}
 
 /* --- Products Section --- */
 .products-section {
@@ -196,7 +221,7 @@ ul {
 }
 .product-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    grid-template-columns: 1fr; /* 1 per row by default */
     gap: 2rem;
 }
 .product-card {
@@ -458,6 +483,15 @@ ul {
     .menu-toggle.active span:nth-child(1) { transform: rotate(45deg) translate(5px, 5px); }
     .menu-toggle.active span:nth-child(2) { opacity: 0; }
     .menu-toggle.active span:nth-child(3) { transform: rotate(-45deg) translate(7px, -6px); }
+}
+
+@media (min-width: 768px) {
+    .product-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)); /* Max two cards per row */
+    }
+    .job-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)); /* Max two jobs per row */
+    }
 }
 
 @media (max-width: 600px) {

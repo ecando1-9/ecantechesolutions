@@ -55,11 +55,44 @@ document.addEventListener("DOMContentLoaded", function() {
             const titleEl = document.createElement('h3');
             titleEl.textContent = service.title || '';
 
-            const descEl = document.createElement('p');
-            descEl.textContent = service.description || '';
+            const body = document.createElement('div');
+            body.className = 'service-body';
+
+            const raw = service.description || '';
+            const lines = String(raw).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+            let bullets = null;
+
+            lines.forEach(line => {
+                if (/^🚀/.test(line) || /^Why Choose Us/i.test(line)) {
+                    // New "Why Choose Us" style subheading
+                    bullets = null;
+                    const h4 = document.createElement('h4');
+                    h4.className = 'service-subtitle';
+                    h4.textContent = line.replace(/^🚀\s*/, '');
+                    body.appendChild(h4);
+                } else if (/^[✅•\-]/.test(line)) {
+                    // Bullet point under a section
+                    if (!bullets) {
+                        bullets = document.createElement('ul');
+                        bullets.className = 'service-bullets';
+                        body.appendChild(bullets);
+                    }
+                    const li = document.createElement('li');
+                    li.textContent = line.replace(/^[✅•\-\s]+/, '');
+                    bullets.appendChild(li);
+                } else {
+                    // Normal paragraph line
+                    bullets = null;
+                    const p = document.createElement('p');
+                    p.className = 'service-text';
+                    p.textContent = line;
+                    body.appendChild(p);
+                }
+            });
 
             card.appendChild(titleEl);
-            card.appendChild(descEl);
+            card.appendChild(body);
             grid.appendChild(card);
         });
     }
