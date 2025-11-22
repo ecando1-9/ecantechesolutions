@@ -24,6 +24,47 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     }
 
+    // --- Helpers ---
+    function buildServiceBody(description) {
+        const body = document.createElement('div');
+        body.className = 'service-body';
+
+        const raw = description || '';
+        const lines = String(raw).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+        let bullets = null;
+
+        lines.forEach(line => {
+            if (/^🚀/.test(line) || /^Why Choose Us/i.test(line)) {
+                // "Why Choose Us" style subheading
+                bullets = null;
+                const h4 = document.createElement('h4');
+                h4.className = 'service-subtitle';
+                h4.textContent = line.replace(/^🚀\s*/, '');
+                body.appendChild(h4);
+            } else if (/^[✅•\-]/.test(line)) {
+                // Bullet point under a section
+                if (!bullets) {
+                    bullets = document.createElement('ul');
+                    bullets.className = 'service-bullets';
+                    body.appendChild(bullets);
+                }
+                const li = document.createElement('li');
+                li.textContent = line.replace(/^[✅•\-\s]+/, '');
+                bullets.appendChild(li);
+            } else {
+                // Normal paragraph line
+                bullets = null;
+                const p = document.createElement('p');
+                p.className = 'service-text';
+                p.textContent = line;
+                body.appendChild(p);
+            }
+        });
+
+        return body;
+    }
+
     // --- Dynamic Content Rendering ---
     async function renderServices() {
         const grid = document.getElementById('service-grid');
@@ -55,44 +96,28 @@ document.addEventListener("DOMContentLoaded", function() {
             const titleEl = document.createElement('h3');
             titleEl.textContent = service.title || '';
 
-            const body = document.createElement('div');
-            body.className = 'service-body';
+            const previewEl = document.createElement('p');
+            previewEl.className = 'service-preview';
 
             const raw = service.description || '';
-            const lines = String(raw).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const firstLine = String(raw).split(/\r?\n/).map(l => l.trim()).filter(Boolean)[0] || '';
+            let previewText = firstLine;
+            if (previewText.length > 140) {
+                previewText = previewText.slice(0, 137) + '...';
+            }
+            previewEl.textContent = previewText;
 
-            let bullets = null;
-
-            lines.forEach(line => {
-                if (/^🚀/.test(line) || /^Why Choose Us/i.test(line)) {
-                    // New "Why Choose Us" style subheading
-                    bullets = null;
-                    const h4 = document.createElement('h4');
-                    h4.className = 'service-subtitle';
-                    h4.textContent = line.replace(/^🚀\s*/, '');
-                    body.appendChild(h4);
-                } else if (/^[✅•\-]/.test(line)) {
-                    // Bullet point under a section
-                    if (!bullets) {
-                        bullets = document.createElement('ul');
-                        bullets.className = 'service-bullets';
-                        body.appendChild(bullets);
-                    }
-                    const li = document.createElement('li');
-                    li.textContent = line.replace(/^[✅•\-\s]+/, '');
-                    bullets.appendChild(li);
-                } else {
-                    // Normal paragraph line
-                    bullets = null;
-                    const p = document.createElement('p');
-                    p.className = 'service-text';
-                    p.textContent = line;
-                    body.appendChild(p);
-                }
+            const readMoreBtn = document.createElement('button');
+            readMoreBtn.type = 'button';
+            readMoreBtn.className = 'btn-service-read-more';
+            readMoreBtn.textContent = 'Read more';
+            readMoreBtn.addEventListener('click', () => {
+                openServiceModal(service);
             });
 
             card.appendChild(titleEl);
-            card.appendChild(body);
+            card.appendChild(previewEl);
+            card.appendChild(readMoreBtn);
             grid.appendChild(card);
         });
     }
@@ -277,6 +302,36 @@ document.addEventListener("DOMContentLoaded", function() {
         
         // Re-attach modal listeners after rendering
         attachModalListeners();
+    }
+
+    // --- Service Details Modal ---
+    const serviceModalOverlay = document.getElementById('service-modal-overlay');
+    const serviceModalCloseBtn = document.getElementById('service-modal-close-btn');
+    const serviceModalTitle = document.getElementById('service-modal-title');
+    const serviceModalBody = document.getElementById('service-modal-body');
+
+    function openServiceModal(service) {
+        if (!serviceModalOverlay) return;
+        serviceModalTitle.textContent = service.title || '';
+        serviceModalBody.innerHTML = '';
+        serviceModalBody.appendChild(buildServiceBody(service.description || ''));
+        serviceModalOverlay.classList.add('active');
+    }
+
+    function closeServiceModal() {
+        if (!serviceModalOverlay) return;
+        serviceModalOverlay.classList.remove('active');
+    }
+
+    if (serviceModalCloseBtn) {
+        serviceModalCloseBtn.addEventListener('click', closeServiceModal);
+    }
+    if (serviceModalOverlay) {
+        serviceModalOverlay.addEventListener('click', (e) => {
+            if (e.target === serviceModalOverlay) {
+                closeServiceModal();
+            }
+        });
     }
 
     // --- Job Application Modal ---
