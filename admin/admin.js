@@ -19,7 +19,10 @@ document.addEventListener("DOMContentLoaded", function() {
     const navServices = document.getElementById('nav-services');
     const navJobs = document.getElementById('nav-jobs');
     const productsSection = document.getElementById('products-section');
-     // Product Form
+    const servicesSection = document.getElementById('services-section');
+    const jobsSection = document.getElementById('jobs-section');
+
+    // Product Form
     const productForm = document.getElementById('product-form');
     const productSubmitBtn = document.getElementById('product-submit-btn');
     const productCancelBtn = document.getElementById('product-cancel-btn');
@@ -54,7 +57,15 @@ document.addEventListener("DOMContentLoaded", function() {
             productsSection.classList.add('active');
             navProducts.classList.add('active');
         } else if (sectionId === 'services') {
-           navProducts.addEventListener('click', (e) => {
+            servicesSection.classList.add('active');
+            navServices.classList.add('active');
+        } else if (sectionId === 'jobs') {
+            jobsSection.classList.add('active');
+            navJobs.classList.add('active');
+        }
+    }
+
+    navProducts.addEventListener('click', (e) => {
         e.preventDefault();
         showSection('products');
         window.location.hash = 'products'; // Update URL hash

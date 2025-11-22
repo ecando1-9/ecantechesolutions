@@ -14,6 +14,16 @@ document.addEventListener("DOMContentLoaded", function() {
         download: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM17 13l-5 5-5-5h3V9h4v4h3z"/></svg> Download`
     };
 
+    // Basic URL safety check to prevent javascript: URLs, etc.
+    function isSafeUrl(url) {
+        try {
+            const u = new URL(url);
+            return u.protocol === 'http:' || u.protocol === 'https:';
+        } catch (_) {
+            return false;
+        }
+    }
+
     // --- Dynamic Content Rendering ---
     async function renderServices() {
         const grid = document.getElementById('service-grid');
@@ -41,10 +51,15 @@ document.addEventListener("DOMContentLoaded", function() {
             card.className = 'service-card';
             card.setAttribute('data-aos', 'fade-up');
             card.setAttribute('data-aos-delay', ((index + 1) * 100));
-            card.innerHTML = `
-                <h3>${service.title}</h3>
-                <p>${service.description}</p>
-            `;
+
+            const titleEl = document.createElement('h3');
+            titleEl.textContent = service.title || '';
+
+            const descEl = document.createElement('p');
+            descEl.textContent = service.description || '';
+
+            card.appendChild(titleEl);
+            card.appendChild(descEl);
             grid.appendChild(card);
         });
     }
@@ -72,24 +87,55 @@ document.addEventListener("DOMContentLoaded", function() {
 
         grid.innerHTML = ''; // Clear placeholder
         products.forEach((product, index) => {
-            const githubBtn = product.githubLink ? `<a href="${product.githubLink}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-icon">${ICONS.github}</a>` : '';
-            const downloadBtn = product.downloadLink ? `<a href="${product.downloadLink}" target="_blank" class="btn btn-secondary btn-icon">${ICONS.download}</a>` : '';
-
             const card = document.createElement('div');
             card.className = 'product-card';
             card.setAttribute('data-aos', 'fade-up');
             card.setAttribute('data-aos-delay', (index * 100) % 300);
-            card.innerHTML = `
-                <img src="${product.imageUrl}" alt="${product.name}" class="product-image">
-                <div class="product-content">
-                    <h3>${product.name}</h3>
-                    <p>${product.description}</p>
-                    <div class="product-links">
-                        ${githubBtn}
-                        ${downloadBtn}
-                    </div>
-                </div>
-            `;
+
+            const img = document.createElement('img');
+            img.className = 'product-image';
+            img.alt = product.name || 'Product image';
+            img.src = product.imageUrl;
+
+            const content = document.createElement('div');
+            content.className = 'product-content';
+
+            const titleEl = document.createElement('h3');
+            titleEl.textContent = product.name || '';
+
+            const descEl = document.createElement('p');
+            descEl.textContent = product.description || '';
+
+            const linksDiv = document.createElement('div');
+            linksDiv.className = 'product-links';
+
+            if (product.githubLink && isSafeUrl(product.githubLink)) {
+                const githubA = document.createElement('a');
+                githubA.href = product.githubLink;
+                githubA.target = '_blank';
+                githubA.rel = 'noopener noreferrer';
+                githubA.className = 'btn btn-secondary btn-icon';
+                githubA.innerHTML = ICONS.github; // static SVG
+                linksDiv.appendChild(githubA);
+            }
+
+            if (product.downloadLink && isSafeUrl(product.downloadLink)) {
+                const downloadA = document.createElement('a');
+                downloadA.href = product.downloadLink;
+                downloadA.target = '_blank';
+                downloadA.rel = 'noopener noreferrer';
+                downloadA.className = 'btn btn-secondary btn-icon';
+                downloadA.innerHTML = ICONS.download; // static SVG
+                linksDiv.appendChild(downloadA);
+            }
+
+            content.appendChild(titleEl);
+            content.appendChild(descEl);
+            content.appendChild(linksDiv);
+
+            card.appendChild(img);
+            card.appendChild(content);
+
             grid.appendChild(card);
         });
     }
@@ -121,17 +167,42 @@ document.addEventListener("DOMContentLoaded", function() {
             card.className = 'job-card';
             card.setAttribute('data-aos', 'fade-up');
             card.setAttribute('data-aos-delay', (index * 100) % 300);
-            card.innerHTML = `
-                <div class="job-card-content">
-                    <h3>${job.title}</h3>
-                    <div class="job-meta">
-                        <span class="job-type">${job.type}</span>
-                        <span class="job-location">${job.location}</span>
-                    </div>
-                    <p>${job.description}</p>
-                </div>
-                <button class="btn btn-primary apply-btn" data-job-title="${job.title}">Apply Now</button>
-            `;
+
+            const content = document.createElement('div');
+            content.className = 'job-card-content';
+
+            const titleEl = document.createElement('h3');
+            titleEl.textContent = job.title || '';
+
+            const meta = document.createElement('div');
+            meta.className = 'job-meta';
+
+            const typeSpan = document.createElement('span');
+            typeSpan.className = 'job-type';
+            typeSpan.textContent = job.type || '';
+
+            const locSpan = document.createElement('span');
+            locSpan.className = 'job-location';
+            locSpan.textContent = job.location || '';
+
+            meta.appendChild(typeSpan);
+            meta.appendChild(locSpan);
+
+            const descEl = document.createElement('p');
+            descEl.textContent = job.description || '';
+
+            const applyBtn = document.createElement('button');
+            applyBtn.className = 'btn btn-primary apply-btn';
+            applyBtn.dataset.jobTitle = job.title || '';
+            applyBtn.textContent = 'Apply Now';
+
+            content.appendChild(titleEl);
+            content.appendChild(meta);
+            content.appendChild(descEl);
+
+            card.appendChild(content);
+            card.appendChild(applyBtn);
+
             grid.appendChild(card);
         });
         
