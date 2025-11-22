@@ -433,6 +433,12 @@ ul {
 
 
 /* --- Modal Styles --- */
+.service-modal-body {
+    max-height: 65vh;           /* Scroll inside for long service text */
+    overflow-y: auto;
+    padding-right: 0.5rem;
+}
+
 .modal-overlay {
     position: fixed;
     top: 0;
@@ -459,9 +465,11 @@ ul {
     border-radius: 10px;
     width: 90%;
     max-width: 500px;
+    max-height: 90vh; /* Prevent content from going off-screen */
     position: relative;
     transform: scale(0.95);
     transition: transform 0.3s ease;
+    overflow: hidden;
 }
 .modal-overlay.active .modal-content {
     transform: scale(1);
