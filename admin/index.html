@@ -35,6 +35,7 @@
             </div>
             <nav class="sidebar-nav">
                 <a href="#products" class="nav-link" id="nav-products">Manage Products</a>
+                <a href="#services" class="nav-link" id="nav-services">Manage Services</a>
                 <a href="#jobs" class="nav-link" id="nav-jobs">Manage Jobs</a>
             </nav>
             <div class="sidebar-footer">
@@ -84,6 +85,27 @@
 
                 <h3>Current Products</h3>
                 <div id="product-list" class="item-list">
+                    </div>
+            </section>
+
+            <section class="admin-section" id="services-section">
+                <h2>Manage Services</h2>
+                <form id="service-form" class="admin-form">
+                    <input type="hidden" id="service-id">
+                    <div class="form-group">
+                        <label for="service-title">Service Title</label>
+                        <input type="text" id="service-title" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="service-desc">Description</label>
+                        <textarea id="service-desc" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="service-submit-btn">Add Service</button>
+                    <button type="button" class="btn btn-secondary" id="service-cancel-btn" style="display: none;">Cancel Edit</button>
+                </form>
+
+                <h3>Current Services</h3>
+                <div id="service-list" class="item-list">
                     </div>
             </section>
 

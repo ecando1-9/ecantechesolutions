@@ -15,6 +15,40 @@ document.addEventListener("DOMContentLoaded", function() {
     };
 
     // --- Dynamic Content Rendering ---
+    async function renderServices() {
+        const grid = document.getElementById('service-grid');
+        if (!grid) return;
+
+        const { data: services, error } = await supabase
+            .from('services')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+        if (error) {
+            console.error('Error fetching services:', error.message);
+            grid.innerHTML = '<p class="loading-placeholder">Error loading services.</p>';
+            return;
+        }
+
+        if (!services || services.length === 0) {
+            grid.innerHTML = '<p class="loading-placeholder">Services will be updated soon.</p>';
+            return;
+        }
+
+        grid.innerHTML = '';
+        services.forEach((service, index) => {
+            const card = document.createElement('div');
+            card.className = 'service-card';
+            card.setAttribute('data-aos', 'fade-up');
+            card.setAttribute('data-aos-delay', ((index + 1) * 100));
+            card.innerHTML = `
+                <h3>${service.title}</h3>
+                <p>${service.description}</p>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
     async function renderProducts() {
         const grid = document.getElementById('product-grid');
         if (!grid) return;
@@ -184,6 +218,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     // --- Initialize App ---
+    renderServices();
     renderProducts();
     renderJobs();
     AOS.init({

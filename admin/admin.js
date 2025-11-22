@@ -16,15 +16,20 @@ document.addEventListener("DOMContentLoaded", function() {
 
     // NEW: Dashboard Elements
     const navProducts = document.getElementById('nav-products');
+    const navServices = document.getElementById('nav-services');
     const navJobs = document.getElementById('nav-jobs');
     const productsSection = document.getElementById('products-section');
-    const jobsSection = document.getElementById('jobs-section');
-
-    // Product Form
+     // Product Form
     const productForm = document.getElementById('product-form');
     const productSubmitBtn = document.getElementById('product-submit-btn');
     const productCancelBtn = document.getElementById('product-cancel-btn');
     const productList = document.getElementById('product-list');
+
+    // Service Form
+    const serviceForm = document.getElementById('service-form');
+    const serviceSubmitBtn = document.getElementById('service-submit-btn');
+    const serviceCancelBtn = document.getElementById('service-cancel-btn');
+    const serviceList = document.getElementById('service-list');
 
     // Job Form
     const jobForm = document.getElementById('job-form');
@@ -36,26 +41,29 @@ document.addEventListener("DOMContentLoaded", function() {
     function showSection(sectionId) {
         // Hide all sections
         productsSection.classList.remove('active');
+        servicesSection.classList.remove('active');
         jobsSection.classList.remove('active');
         
         // Remove active class from all nav links
         navProducts.classList.remove('active');
+        navServices.classList.remove('active');
         navJobs.classList.remove('active');
 
         // Show the target section
         if (sectionId === 'products') {
             productsSection.classList.add('active');
             navProducts.classList.add('active');
-        } else if (sectionId === 'jobs') {
-            jobsSection.classList.add('active');
-            navJobs.classList.add('active');
-        }
-    }
-
-    navProducts.addEventListener('click', (e) => {
+        } else if (sectionId === 'services') {
+           navProducts.addEventListener('click', (e) => {
         e.preventDefault();
         showSection('products');
         window.location.hash = 'products'; // Update URL hash
+    });
+
+    navServices.addEventListener('click', (e) => {
+        e.preventDefault();
+        showSection('services');
+        window.location.hash = 'services'; // Update URL hash
     });
 
     navJobs.addEventListener('click', (e) => {
@@ -97,12 +105,15 @@ document.addEventListener("DOMContentLoaded", function() {
             
             // Load data
             renderProducts();
+            renderServices();
             renderJobs();
 
             // Check URL hash to show correct section
             const hash = window.location.hash.replace('#', '');
             if (hash === 'jobs') {
                 showSection('jobs');
+            } else if (hash === 'services') {
+                showSection('services');
             } else {
                 showSection('products'); // Default to products
             }
@@ -155,6 +166,40 @@ document.addEventListener("DOMContentLoaded", function() {
                 </div>
             `;
             productList.appendChild(item);
+        });
+    }
+
+    async function renderServices() {
+        const { data: services, error } = await supabase
+            .from('services')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+        if (error) {
+            console.error('Error fetching services:', error.message);
+            return;
+        }
+
+        serviceList.innerHTML = '';
+        if (!services || services.length === 0) {
+            serviceList.innerHTML = '<p>No services added yet.</p>';
+            return;
+        }
+
+        services.forEach(service => {
+            const item = document.createElement('div');
+            item.className = 'admin-item';
+            item.innerHTML = `
+                <div class="admin-item-content">
+                    <h4>${service.title}</h4>
+                    <p>${(service.description || '').substring(0, 80)}...</p>
+                </div>
+                <div class="admin-item-actions">
+                    <button class="btn btn-edit" data-id="${service.id}">Edit</button>
+                    <button class="btn btn-danger" data-id="${service.id}">Delete</button>
+                </div>
+            `;
+            serviceList.appendChild(item);
         });
     }
 
@@ -277,7 +322,81 @@ document.addEventListener("DOMContentLoaded", function() {
         productSubmitBtn.textContent = 'Add Product';
         productCancelBtn.style.display = 'none';
     }
-    productCancelBtn.addEventListener('click', resetProductform);
+    productCancelBtn.addEventListener('click', resetProductForm);
+
+    // --- Service CRUD (Async) ---
+    serviceForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('service-id').value;
+        const serviceData = {
+            title: document.getElementById('service-title').value,
+            description: document.getElementById('service-desc').value,
+        };
+
+        let error;
+        if (id) {
+            const { error: updateError } = await supabase
+                .from('services')
+                .update(serviceData)
+                .eq('id', id);
+            error = updateError;
+        } else {
+            const { error: insertError } = await supabase
+                .from('services')
+                .insert([serviceData]);
+            error = insertError;
+        }
+
+        if (error) {
+            alert('Error saving service: ' + error.message);
+        } else {
+            resetServiceForm();
+            renderServices();
+        }
+    });
+
+    serviceList.addEventListener('click', async (e) => {
+        const id = e.target.dataset.id;
+        if (!id) return;
+
+        if (e.target.classList.contains('btn-danger')) {
+            if (confirm('Are you sure you want to delete this service?')) {
+                const { error } = await supabase
+                    .from('services')
+                    .delete()
+                    .eq('id', id);
+                if (error) alert('Error deleting service: ' + error.message);
+                else renderServices();
+            }
+        } else if (e.target.classList.contains('btn-edit')) {
+            const { data: services, error } = await supabase
+                .from('services')
+                .select('*')
+                .eq('id', id);
+            
+            if (error || !services || services.length === 0) {
+                alert('Error fetching service details: ' + (error?.message || 'Not found'));
+                return;
+            }
+
+            const service = services[0];
+            document.getElementById('service-id').value = service.id;
+            document.getElementById('service-title').value = service.title || '';
+            document.getElementById('service-desc').value = service.description || '';
+
+            serviceSubmitBtn.textContent = 'Update Service';
+            serviceCancelBtn.style.display = 'inline-block';
+            serviceForm.scrollIntoView({ behavior: 'smooth' });
+        }
+    });
+
+    function resetServiceForm() {
+        serviceForm.reset();
+        document.getElementById('service-id').value = '';
+        serviceSubmitBtn.textContent = 'Add Service';
+        serviceCancelBtn.style.display = 'none';
+    }
+    serviceCancelBtn.addEventListener('click', resetServiceForm);
 
     // --- Job CRUD (Async) ---
     jobForm.addEventListener('submit', async (e) => {
