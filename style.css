@@ -312,24 +312,12 @@ ul {
 .job-card p {
     margin-bottom: 1.5rem;
     flex-grow: 1;
+    white-space: pre-line; /* Preserve line breaks from textarea/DB */
 }
 .job-card .btn-primary {
     width: fit-content;
-    align-self: flex-end;
-}
-
-@media (min-width: 600px) {
-    .job-card {
-        flex-direction: row;
-        align-items: center;
-    }
-    .job-card-content {
-        flex-grow: 1;
-    }
-    .job-card .btn-primary {
-        align-self: center;
-        flex-shrink: 0;
-    }
+    align-self: flex-start; /* Button below text, left side */
+    margin-top: 0.5rem;
 }
 
 
