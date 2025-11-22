@@ -167,7 +167,11 @@ document.addEventListener("DOMContentLoaded", function() {
             item.innerHTML = `
                 <div class="admin-item-content">
                     <h4>${product.name}</h4>
-                    <p>${product.description.substring(0, 50)}...</p>
+                    <p>${product.description ? product.description.substring(0, 60) + (product.description.length > 60 ? '...' : '') : ''}</p>
+                    <p class="admin-meta">
+                        ${product.version ? `Version: ${product.version}` : ''}
+                        ${product.languages ? ` | Tech: ${product.languages}` : ''}
+                    </p>
                 </div>
                 <div class="admin-item-actions">
                     ${adminButton}
@@ -254,6 +258,9 @@ document.addEventListener("DOMContentLoaded", function() {
         const productData = {
             name: document.getElementById('product-name').value,
             description: document.getElementById('product-desc').value,
+            languages: document.getElementById('product-langs').value || null,
+            version: document.getElementById('product-version').value || null,
+            features: document.getElementById('product-features').value || null,
             imageUrl: document.getElementById('product-image').value,
             githubLink: document.getElementById('product-github').value || null,
             downloadLink: document.getElementById('product-download').value || null,
@@ -314,9 +321,12 @@ document.addEventListener("DOMContentLoaded", function() {
 
             const product = products[0];
             document.getElementById('product-id').value = product.id;
-            document.getElementById('product-name').value = product.name;
-            document.getElementById('product-desc').value = product.description;
-            document.getElementById('product-image').value = product.imageUrl;
+            document.getElementById('product-name').value = product.name || '';
+            document.getElementById('product-desc').value = product.description || '';
+            document.getElementById('product-langs').value = product.languages || '';
+            document.getElementById('product-version').value = product.version || '';
+            document.getElementById('product-features').value = product.features || '';
+            document.getElementById('product-image').value = product.imageUrl || '';
             document.getElementById('product-github').value = product.githubLink || '';
             document.getElementById('product-download').value = product.downloadLink || '';
             document.getElementById('product-admin-link').value = product.adminLink || ''; // NEW: Load admin link

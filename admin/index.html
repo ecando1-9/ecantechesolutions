@@ -55,9 +55,26 @@
                         <input type="text" id="product-name" required>
                     </div>
                     <div class="form-group">
-                        <label for="product-desc">Description</label>
-                        <textarea id="product-desc" rows="3" required></textarea>
+                        <label for="product-desc">Short Description</label>
+                        <textarea id="product-desc" rows="3" required placeholder="One or two sentences about this product"></textarea>
                     </div>
+
+                    <div class="form-group-row">
+                        <div class="form-group">
+                            <label for="product-langs">Languages / Tech Stack</label>
+                            <input type="text" id="product-langs" placeholder="e.g., React, Node.js, PostgreSQL">
+                        </div>
+                        <div class="form-group">
+                            <label for="product-version">Version</label>
+                            <input type="text" id="product-version" placeholder="e.g., v1.2.0">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="product-features">Key Features (one per line)</label>
+                        <textarea id="product-features" rows="4" placeholder="Feature 1&#10;Feature 2&#10;Feature 3"></textarea>
+                    </div>
+
                     <div class="form-group">
                         <label for="product-image">Image URL</label>
                         <input type="url" id="product-image" placeholder="https://images.unsplash.com/..." required>

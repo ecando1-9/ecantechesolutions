@@ -232,7 +232,27 @@ ul {
     color: var(--medium-text);
     font-size: 0.95rem;
     flex-grow: 1;
-    margin-bottom: 1.5rem;
+    margin-bottom: 1rem;
+}
+.product-meta {
+    font-size: 0.85rem;
+    color: var(--medium-text);
+    margin-bottom: 0.75rem;
+}
+.product-meta span {
+    display: inline-block;
+    margin-right: 0.75rem;
+}
+.product-features {
+    margin: 0;
+    padding-left: 1.1rem;
+    list-style: disc;
+    color: var(--medium-text);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+}
+.product-features li {
+    margin-bottom: 0.25rem;
 }
 .product-links {
     display: flex;

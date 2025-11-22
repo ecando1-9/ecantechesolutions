@@ -106,6 +106,36 @@ document.addEventListener("DOMContentLoaded", function() {
             const descEl = document.createElement('p');
             descEl.textContent = product.description || '';
 
+            // Extra details: version, languages, features
+            const meta = document.createElement('div');
+            meta.className = 'product-meta';
+
+            if (product.version) {
+                const vSpan = document.createElement('span');
+                vSpan.textContent = `Version: ${product.version}`;
+                meta.appendChild(vSpan);
+            }
+
+            if (product.languages) {
+                const lSpan = document.createElement('span');
+                lSpan.textContent = `Tech: ${product.languages}`;
+                meta.appendChild(lSpan);
+            }
+
+            let featuresList = null;
+            if (product.features) {
+                const lines = String(product.features).split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+                if (lines.length > 0) {
+                    featuresList = document.createElement('ul');
+                    featuresList.className = 'product-features';
+                    lines.forEach(line => {
+                        const li = document.createElement('li');
+                        li.textContent = line;
+                        featuresList.appendChild(li);
+                    });
+                }
+            }
+
             const linksDiv = document.createElement('div');
             linksDiv.className = 'product-links';
 
@@ -131,6 +161,12 @@ document.addEventListener("DOMContentLoaded", function() {
 
             content.appendChild(titleEl);
             content.appendChild(descEl);
+            if (meta.childNodes.length > 0) {
+                content.appendChild(meta);
+            }
+            if (featuresList) {
+                content.appendChild(featuresList);
+            }
             content.appendChild(linksDiv);
 
             card.appendChild(img);
