@@ -3,6 +3,7 @@
 import { supabase } from '../lib/supabase'
 import Image from 'next/image'
 import { useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 
 interface Service {
   id: number;
@@ -70,6 +71,21 @@ export default function Home() {
     };
 
     fetchData();
+
+    // Check for password reset hash/params
+    if (typeof window !== 'undefined') {
+      const hash = window.location.hash;
+      const search = window.location.search;
+
+      if (
+        (hash && hash.includes('type=recovery')) ||
+        (hash && hash.includes('error_code=otp_expired')) ||
+        (search && search.includes('type=recovery'))
+      ) {
+        // Redirect to reset-password page carrying over the hash
+        window.location.href = '/reset-password' + hash;
+      }
+    }
   }, []);
 
   const handleContactSubmit = async (e: React.FormEvent) => {
