@@ -12,6 +12,9 @@ export default function Admin() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loginError, setLoginError] = useState('')
+  const [showForgotPassword, setShowForgotPassword] = useState(false)
+  const [resetEmail, setResetEmail] = useState('')
+  const [resetMessage, setResetMessage] = useState('')
   const [activeSection, setActiveSection] = useState<string>('products')
   const [products, setProducts] = useState<any[]>([])
   const [services, setServices] = useState<any[]>([])
@@ -198,6 +201,22 @@ export default function Admin() {
     await supabase.auth.signOut()
   }
 
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault()
+    setResetMessage('')
+    setLoginError('')
+
+    const { error } = await supabase.auth.resetPasswordForEmail(resetEmail, {
+      redirectTo: typeof window !== 'undefined' ? `${window.location.origin}/reset-password` : undefined,
+    })
+
+    if (error) {
+      setLoginError(error.message)
+    } else {
+      setResetMessage('Password reset link sent! Check your email.')
+    }
+  }
+
   const showSection = (section: string) => {
     setActiveSection(section)
   }
@@ -371,31 +390,65 @@ export default function Admin() {
   if (!session) {
     return (
       <div className="login-container">
-        <form className="admin-form" onSubmit={handleLogin}>
-          <h2>Admin Login</h2>
-          <div className="form-group">
-            <label htmlFor="email">Email</label>
-            <input
-              type="email"
-              id="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </div>
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-            <input
-              type="password"
-              id="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </div>
-          <div className="error-message">{loginError}</div>
-          <button type="submit" className="btn btn-primary">Login</button>
-        </form>
+        {showForgotPassword ? (
+          <form className="admin-form" onSubmit={handleForgotPassword}>
+            <h2>Reset Password</h2>
+            <div className="form-group">
+              <label htmlFor="reset-email">Enter your email</label>
+              <input
+                type="email"
+                id="reset-email"
+                value={resetEmail}
+                onChange={(e) => setResetEmail(e.target.value)}
+                required
+              />
+            </div>
+            {resetMessage && <div className="text-center text-green-500 mb-4">{resetMessage}</div>}
+            {loginError && <div className="error-message">{loginError}</div>}
+            <button type="submit" className="btn btn-primary">Send Reset Link</button>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              style={{ marginTop: '1rem', width: '100%' }}
+              onClick={() => { setShowForgotPassword(false); setResetMessage(''); setLoginError(''); }}
+            >
+              Back to Login
+            </button>
+          </form>
+        ) : (
+          <form className="admin-form" onSubmit={handleLogin}>
+            <h2>Admin Login</h2>
+            <div className="form-group">
+              <label htmlFor="email">Email</label>
+              <input
+                type="email"
+                id="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="password">Password</label>
+              <input
+                type="password"
+                id="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
+            </div>
+            <div className="error-message">{loginError}</div>
+            <button type="submit" className="btn btn-primary">Login</button>
+            <button
+              type="button"
+              className="text-center w-full mt-4 text-sm text-gray-400 hover:text-white bg-transparent border-none cursor-pointer"
+              onClick={() => setShowForgotPassword(true)}
+            >
+              Forgot Password?
+            </button>
+          </form>
+        )}
       </div>
     )
   }
