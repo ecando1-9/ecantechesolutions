@@ -12,24 +12,39 @@ export default function ResetPassword() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [success, setSuccess] = useState(false)
 
   useEffect(() => {
-    let timeout = setTimeout(() => {
-      setError('Invalid or expired reset link.')
+    // We remove the timeout because redirecting and session recovery might take time.
+    // Instead, we just wait for the auth state change.
+
+    // Explicitly check if we have a hash, if not, it's invalid
+    if (typeof window !== 'undefined' && !window.location.hash) {
+      setError('No reset token found. Please request a new link.')
       setLoading(false)
-    }, 5000) // Wait up to 5 seconds for session to be established
+      return;
+    }
 
     const { data: { subscription } } = supabaseReset.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' && session) {
-        clearTimeout(timeout)
         setValid(true)
         setLoading(false)
       }
     })
 
+    // If after 10 seconds we still don't have a session, then maybe show error?
+    // But let's just rely on the user interface being stuck on "Verifying" which is better than false negative.
+    // Or better, set a much longer timeout
+    const longTimeout = setTimeout(() => {
+      if (!valid) {
+        setError('Verification timed out or link is invalid.')
+        setLoading(false)
+      }
+    }, 15000)
+
     return () => {
       subscription.unsubscribe()
-      clearTimeout(timeout)
+      clearTimeout(longTimeout)
     }
   }, [])
 
@@ -47,12 +62,33 @@ export default function ResetPassword() {
     }
     setLoading(true)
     const { error } = await supabaseReset.auth.updateUser({ password })
-    setLoading(false)
+
     if (error) {
       setError(error.message)
+      setLoading(false)
     } else {
-      setMessage('Password updated successfully. You can now log in with your new password.')
+      setSuccess(true)
+      setLoading(false)
+      // Sign out to prevent reuse
+      await supabaseReset.auth.signOut()
+
+      // Optional: Redirect after a few seconds
+      setTimeout(() => {
+        window.location.href = '/'
+      }, 3000)
     }
+  }
+
+  if (success) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-gray-50">
+        <div className="w-full max-w-md bg-white p-8 rounded-lg shadow-md text-center">
+          <h1 className="text-2xl font-bold text-green-600 mb-4">Success!</h1>
+          <p className="text-gray-700 mb-4">Password updated successfully.</p>
+          <p className="text-sm text-gray-500">Redirecting to home...</p>
+        </div>
+      </div>
+    )
   }
 
   if (loading) {
@@ -93,7 +129,8 @@ export default function ResetPassword() {
               id="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-black bg-white"
+              style={{ color: 'black', backgroundColor: 'white' }}
               required
             />
           </div>
@@ -106,7 +143,8 @@ export default function ResetPassword() {
               id="confirmPassword"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500"
+              className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 text-black bg-white"
+              style={{ color: 'black', backgroundColor: 'white' }}
               required
             />
           </div>
