@@ -5,8 +5,8 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Password Reset',
-  description: 'Secure password reset page',
+  title: 'EcanTech E-Solutions',
+  description: 'Innovative Technology Solutions for Modern Businesses',
 }
 
 export default function RootLayout({
