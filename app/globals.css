@@ -1,31 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /* --- Admin Global Styles --- */
-/* --- Admin Global Styles --- */
-:root {
-    /* Premium Dark Admin Theme */
-    --dark-bg: #111827;
-    /* Page background */
-    --dark-bg-secondary: #1f2937;
-    /* Cards / sidebar */
-    --primary-blue: #3b82f6;
-    /* Slightly brighter blue for dark mode */
-    --primary-blue-dark: #2563eb;
-    --light-text: #f3f4f6;
-    /* Main text (White-ish) */
-    --medium-text: #9ca3af;
-    /* Muted text (Gray) */
-    --white: #ffffff;
-    --danger: #ef4444;
-    --danger-dark: #b91c1c;
-    --font-main: 'Poppins', sans-serif;
-}
-
-/* Import Poppins font */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
-
 * {
     margin: 0;
     padding: 0;
