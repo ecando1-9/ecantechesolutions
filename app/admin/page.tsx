@@ -20,6 +20,29 @@ export default function Admin() {
   const [services, setServices] = useState<any[]>([])
   const [jobs, setJobs] = useState<any[]>([])
   const [contacts, setContacts] = useState<any[]>([])
+  const [siteContentId, setSiteContentId] = useState<number | null>(null)
+  const [siteContentSaveMessage, setSiteContentSaveMessage] = useState('')
+  const [siteContentError, setSiteContentError] = useState('')
+  const [siteContentForm, setSiteContentForm] = useState({
+    hero_kicker: '',
+    hero_title: '',
+    hero_description: '',
+    about_kicker: '',
+    about_title: '',
+    about_description: '',
+    contact_kicker: '',
+    contact_title: '',
+    contact_description: '',
+    trust_metrics: '',
+    client_signals: '',
+    process_steps: '',
+    pricing_cards: '',
+    featured_client_name: '',
+    featured_client_url: '',
+    featured_client_summary: '',
+    featured_client_outcomes: '',
+    capability_message: ''
+  })
 
   // Product form state
   const [productForm, setProductForm] = useState({
@@ -73,7 +96,7 @@ export default function Admin() {
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadData = async () => {
-    await Promise.all([renderProducts(), renderServices(), renderJobs(), renderContacts()])
+    await Promise.all([renderProducts(), renderServices(), renderJobs(), renderContacts(), renderSiteContent()])
   }
 
   const renderProducts = async () => {
@@ -131,6 +154,50 @@ export default function Admin() {
     }
   }
 
+  const renderSiteContent = async () => {
+    const { data, error } = await supabase
+      .from('site_content')
+      .select('*')
+      .order('id', { ascending: true })
+      .limit(1)
+      .maybeSingle()
+
+    if (error) {
+      console.error("Error fetching site content", error);
+      setSiteContentError('Homepage content table not found. Run migration_site_content.sql in Supabase SQL Editor.')
+      return;
+    }
+
+    setSiteContentError('')
+
+    if (!data) {
+      setSiteContentId(null)
+      return;
+    }
+
+    setSiteContentId(data.id)
+    setSiteContentForm({
+      hero_kicker: data.hero_kicker || '',
+      hero_title: data.hero_title || '',
+      hero_description: data.hero_description || '',
+      about_kicker: data.about_kicker || '',
+      about_title: data.about_title || '',
+      about_description: data.about_description || '',
+      contact_kicker: data.contact_kicker || '',
+      contact_title: data.contact_title || '',
+      contact_description: data.contact_description || '',
+      trust_metrics: data.trust_metrics || '',
+      client_signals: data.client_signals || '',
+      process_steps: data.process_steps || '',
+      pricing_cards: data.pricing_cards || '',
+      featured_client_name: data.featured_client_name || '',
+      featured_client_url: data.featured_client_url || '',
+      featured_client_summary: data.featured_client_summary || '',
+      featured_client_outcomes: data.featured_client_outcomes || '',
+      capability_message: data.capability_message || ''
+    })
+  }
+
   const deleteContact = async (id: number) => {
     if (confirm('Are you sure you want to delete this message?')) {
       const { error } = await supabase
@@ -147,8 +214,6 @@ export default function Admin() {
   const moveItem = async (table: string, currentItem: any, direction: 'up' | 'down', list: any[], refresh: () => void) => {
     const currentIndex = list.findIndex(i => i.id === currentItem.id);
     if (currentIndex === -1) return;
-
-    const currentOrder = currentItem.display_order || 0;
 
     // Find the item to swap with
     let targetItem;
@@ -219,6 +284,50 @@ export default function Admin() {
 
   const showSection = (section: string) => {
     setActiveSection(section)
+  }
+
+  const handleSiteContentSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    setSiteContentSaveMessage('')
+    setSiteContentError('')
+
+    const payload = {
+      ...siteContentForm,
+      updated_at: new Date().toISOString()
+    }
+
+    let error: any = null
+    let createdId: number | null = null
+
+    if (siteContentId) {
+      const { error: updateError } = await supabase
+        .from('site_content')
+        .update(payload)
+        .eq('id', siteContentId)
+      error = updateError
+    } else {
+      const { data, error: insertError } = await supabase
+        .from('site_content')
+        .insert([payload])
+        .select('id')
+        .single()
+
+      error = insertError
+      createdId = data?.id ?? null
+    }
+
+    if (error) {
+      console.error("Error saving site content", error);
+      setSiteContentError('Failed to save homepage content: ' + (error.message || 'Unknown error'))
+      return
+    }
+
+    if (createdId) {
+      setSiteContentId(createdId)
+    }
+
+    setSiteContentSaveMessage('Homepage content saved.')
+    renderSiteContent()
   }
 
   // Product CRUD
@@ -482,6 +591,13 @@ export default function Admin() {
             Jobs
           </a>
           <a
+            href="#site-content"
+            className={`nav-link ${activeSection === 'site-content' ? 'active' : ''}`}
+            onClick={(e) => { e.preventDefault(); showSection('site-content') }}
+          >
+            Homepage
+          </a>
+          <a
             href="#contacts"
             className={`nav-link ${activeSection === 'contacts' ? 'active' : ''}`}
             onClick={(e) => { e.preventDefault(); showSection('contacts') }}
@@ -627,8 +743,8 @@ export default function Admin() {
                       View
                     </button>
                   )}
-                  <button className="btn-sm-icon" onClick={() => moveItem('products', product, 'up', products, renderProducts)}>▲</button>
-                  <button className="btn-sm-icon" onClick={() => moveItem('products', product, 'down', products, renderProducts)}>▼</button>
+                  <button className="btn-sm-icon" onClick={() => moveItem('products', product, 'up', products, renderProducts)}>Up</button>
+                  <button className="btn-sm-icon" onClick={() => moveItem('products', product, 'down', products, renderProducts)}>Dn</button>
                   <button className="btn btn-edit" onClick={() => editProduct(product.id)}>
                     Edit
                   </button>
@@ -692,8 +808,8 @@ export default function Admin() {
                   <p>{service.description ? service.description.substring(0, 80) + '...' : ''}</p>
                 </div>
                 <div className="admin-item-actions">
-                  <button className="btn-sm-icon" onClick={() => moveItem('services', service, 'up', services, renderServices)}>▲</button>
-                  <button className="btn-sm-icon" onClick={() => moveItem('services', service, 'down', services, renderServices)}>▼</button>
+                  <button className="btn-sm-icon" onClick={() => moveItem('services', service, 'up', services, renderServices)}>Up</button>
+                  <button className="btn-sm-icon" onClick={() => moveItem('services', service, 'down', services, renderServices)}>Dn</button>
                   <button className="btn btn-edit" onClick={() => editService(service.id)}>
                     Edit
                   </button>
@@ -784,8 +900,8 @@ export default function Admin() {
                   <p>{job.type} - {job.location}</p>
                 </div>
                 <div className="admin-item-actions">
-                  <button className="btn-sm-icon" onClick={() => moveItem('jobs', job, 'up', jobs, renderJobs)}>▲</button>
-                  <button className="btn-sm-icon" onClick={() => moveItem('jobs', job, 'down', jobs, renderJobs)}>▼</button>
+                  <button className="btn-sm-icon" onClick={() => moveItem('jobs', job, 'up', jobs, renderJobs)}>Up</button>
+                  <button className="btn-sm-icon" onClick={() => moveItem('jobs', job, 'down', jobs, renderJobs)}>Dn</button>
                   <button className="btn btn-edit" onClick={() => editJob(job.id)}>
                     Edit
                   </button>
@@ -796,6 +912,198 @@ export default function Admin() {
               </div>
             ))}
           </div>
+        </div>
+
+        {/* Homepage Content Section */}
+        <div className={`admin-section ${activeSection === 'site-content' ? 'active' : ''}`}>
+          <h2>Homepage Content</h2>
+          <form className="admin-form" onSubmit={handleSiteContentSubmit}>
+            <div className="form-group">
+              <label htmlFor="hero-kicker">Hero Kicker</label>
+              <input
+                type="text"
+                id="hero-kicker"
+                value={siteContentForm.hero_kicker}
+                onChange={(e) => setSiteContentForm({ ...siteContentForm, hero_kicker: e.target.value })}
+                placeholder="INDUSTRY-GRADE WEB DEVELOPMENT"
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="hero-title">Hero Title</label>
+              <textarea
+                id="hero-title"
+                value={siteContentForm.hero_title}
+                onChange={(e) => setSiteContentForm({ ...siteContentForm, hero_title: e.target.value })}
+                rows={2}
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="hero-description">Hero Description</label>
+              <textarea
+                id="hero-description"
+                value={siteContentForm.hero_description}
+                onChange={(e) => setSiteContentForm({ ...siteContentForm, hero_description: e.target.value })}
+                rows={4}
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="about-kicker">About Kicker</label>
+              <input
+                type="text"
+                id="about-kicker"
+                value={siteContentForm.about_kicker}
+                onChange={(e) => setSiteContentForm({ ...siteContentForm, about_kicker: e.target.value })}
+                placeholder="WHY CLIENTS CHOOSE US"
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="about-title">About Title</label>
+              <textarea
+                id="about-title"
+                value={siteContentForm.about_title}
+                onChange={(e) => setSiteContentForm({ ...siteContentForm, about_title: e.target.value })}
+                rows={2}
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="about-description">About Description</label>
+              <textarea
+                id="about-description"
+                value={siteContentForm.about_description}
+                onChange={(e) => setSiteContentForm({ ...siteContentForm, about_description: e.target.value })}
+                rows={4}
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="contact-kicker">Contact Kicker</label>
+              <input
+                type="text"
+                id="contact-kicker"
+                value={siteContentForm.contact_kicker}
+                onChange={(e) => setSiteContentForm({ ...siteContentForm, contact_kicker: e.target.value })}
+                placeholder="START A CONVERSATION"
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="contact-title">Contact Title</label>
+              <textarea
+                id="contact-title"
+                value={siteContentForm.contact_title}
+                onChange={(e) => setSiteContentForm({ ...siteContentForm, contact_title: e.target.value })}
+                rows={2}
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="contact-description">Contact Description</label>
+              <textarea
+                id="contact-description"
+                value={siteContentForm.contact_description}
+                onChange={(e) => setSiteContentForm({ ...siteContentForm, contact_description: e.target.value })}
+                rows={4}
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="trust-metrics">Trust Metrics (one per line: Value|Label)</label>
+              <textarea
+                id="trust-metrics"
+                value={siteContentForm.trust_metrics}
+                onChange={(e) => setSiteContentForm({ ...siteContentForm, trust_metrics: e.target.value })}
+                rows={4}
+                placeholder={`40+|Pages delivered in a recent rollout\nINR 5K|Starter package entry point`}
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="client-signals">Client Signals (one per line)</label>
+              <textarea
+                id="client-signals"
+                value={siteContentForm.client_signals}
+                onChange={(e) => setSiteContentForm({ ...siteContentForm, client_signals: e.target.value })}
+                rows={4}
+                placeholder={`Business Website Revamps\nLead Generation Platforms`}
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="featured-client-name">Featured Client Name</label>
+              <input
+                type="text"
+                id="featured-client-name"
+                value={siteContentForm.featured_client_name}
+                onChange={(e) => setSiteContentForm({ ...siteContentForm, featured_client_name: e.target.value })}
+                placeholder="Charan Organics"
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="featured-client-url">Featured Client URL</label>
+              <input
+                type="url"
+                id="featured-client-url"
+                value={siteContentForm.featured_client_url}
+                onChange={(e) => setSiteContentForm({ ...siteContentForm, featured_client_url: e.target.value })}
+                placeholder="https://www.charanorganics.com/"
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="featured-client-summary">Featured Client Summary</label>
+              <textarea
+                id="featured-client-summary"
+                value={siteContentForm.featured_client_summary}
+                onChange={(e) => setSiteContentForm({ ...siteContentForm, featured_client_summary: e.target.value })}
+                rows={4}
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="featured-client-outcomes">Featured Client Outcomes (one per line)</label>
+              <textarea
+                id="featured-client-outcomes"
+                value={siteContentForm.featured_client_outcomes}
+                onChange={(e) => setSiteContentForm({ ...siteContentForm, featured_client_outcomes: e.target.value })}
+                rows={4}
+                placeholder={`Professional premium brand presentation\nClear product information\nMobile-friendly layout`}
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="capability-message">Custom Capability Message</label>
+              <textarea
+                id="capability-message"
+                value={siteContentForm.capability_message}
+                onChange={(e) => setSiteContentForm({ ...siteContentForm, capability_message: e.target.value })}
+                rows={4}
+                placeholder="We can build any custom software at affordable pricing."
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="process-steps">Process Steps (one per line: Title|Description)</label>
+              <textarea
+                id="process-steps"
+                value={siteContentForm.process_steps}
+                onChange={(e) => setSiteContentForm({ ...siteContentForm, process_steps: e.target.value })}
+                rows={5}
+                placeholder={`Discovery and Scope|We audit your goals and define the plan.\nBuild and QA|We build, test, and optimize before launch.`}
+              />
+            </div>
+
+            <div className="form-group">
+              <label htmlFor="pricing-cards">Pricing Cards (one per line: Title|Price|Description|Point1;Point2;Point3)</label>
+              <textarea
+                id="pricing-cards"
+                value={siteContentForm.pricing_cards}
+                onChange={(e) => setSiteContentForm({ ...siteContentForm, pricing_cards: e.target.value })}
+                rows={5}
+                placeholder={`Starter Website|From INR 5,000|Best for fast launch.|5-8 sections;Responsive design;Basic SEO`}
+              />
+            </div>
+
+            {siteContentSaveMessage && <p style={{ color: '#72f4bf', marginBottom: '0.75rem' }}>{siteContentSaveMessage}</p>}
+            {siteContentError && <div className="error-message">{siteContentError}</div>}
+
+            <button type="submit" className="btn btn-primary">Save Homepage Content</button>
+          </form>
         </div>
 
         {/* Contacts Section */}
