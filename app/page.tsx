@@ -1100,7 +1100,7 @@ export default function Home() {
                   href={seoConfig.social.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="site-social-link"
+                  className="site-social-link site-social-link-linkedin"
                   aria-label="LinkedIn"
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -1112,7 +1112,7 @@ export default function Home() {
                   href={seoConfig.social.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="site-social-link"
+                  className="site-social-link site-social-link-instagram"
                   aria-label="Instagram"
                 >
                   <svg viewBox="0 0 24 24" aria-hidden="true">
