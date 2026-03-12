@@ -243,6 +243,79 @@ function buildServicePreview(service: Service): string {
   return `${clipped.slice(0, safeEnd).trim()}...`;
 }
 
+function dedupeTextLines(lines: string[]): string[] {
+  const seen = new Set<string>();
+  const output: string[] = [];
+
+  for (const line of lines) {
+    const normalizedKey = line.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    if (!normalizedKey || seen.has(normalizedKey)) {
+      continue;
+    }
+
+    seen.add(normalizedKey);
+    output.push(line);
+  }
+
+  return output;
+}
+
+function formatScopeLine(line: string): string {
+  const cleaned = line.replace(/^[\s\-•:;,.]+/, '').replace(/\s+/g, ' ').trim();
+  if (!cleaned) {
+    return '';
+  }
+
+  const headingMatch = cleaned.match(/^([A-Za-z][A-Za-z0-9/&\-\s]{4,50})\s+(We|From|Our|Get|Beautiful|Fast|Secure|Scalable|Continuous|SEO)/);
+  if (headingMatch && !cleaned.includes(':')) {
+    const heading = headingMatch[1].trim();
+    const remainder = cleaned.slice(heading.length).trim();
+    return `${heading}: ${remainder}`;
+  }
+
+  return cleaned;
+}
+
+function buildServiceDetail(service: Service): { summary: string[]; highlights: string[] } {
+  const rawDescription = (service.description || '').replace(/\s+/g, ' ').trim();
+  const manualBullets = splitTextList(service.bullets);
+  const markerSegments = rawDescription
+    .split(/(?:✅|✔️|✔|☑️|☑)/g)
+    .map((segment) => segment.trim())
+    .filter(Boolean);
+
+  let summarySource = rawDescription;
+  let extractedHighlights: string[] = [];
+
+  if (markerSegments.length > 1) {
+    summarySource = markerSegments[0];
+    extractedHighlights = markerSegments.slice(1);
+  }
+
+  const summarySentences = summarySource
+    .split(/(?<=[.!?])\s+/)
+    .map((sentence) => sentence.replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+
+  const uniqueSentences = dedupeTextLines(summarySentences).slice(0, 6);
+  const summary: string[] = [];
+
+  for (let i = 0; i < uniqueSentences.length; i += 2) {
+    summary.push(uniqueSentences.slice(i, i + 2).join(' '));
+  }
+
+  if (summary.length === 0) {
+    summary.push(rawDescription || 'Detailed scope will be shared based on your exact requirement.');
+  }
+
+  const highlightCandidates = [...manualBullets, ...extractedHighlights]
+    .map((item) => formatScopeLine(item))
+    .filter(Boolean);
+
+  const highlights = dedupeTextLines(highlightCandidates).slice(0, 8);
+  return { summary, highlights };
+}
+
 function pickContentText(value: string | null | undefined, fallback: string): string {
   if (!value) {
     return fallback;
@@ -415,8 +488,9 @@ export default function Home() {
     'Need any software service? We can develop web platforms, Android apps, Windows desktop applications, ERP/CRM tools, portals, dashboards, and custom automation systems.';
   const affordabilityMessage =
     'Tell us your target, required features, and budget range. We deliver premium quality in an affordable range.';
+  const startingPriceMessage = 'Plans start from INR 5,000 with clear scope, timeline, and transparent delivery.';
   const trustContactMessage =
-    'One message is enough to start. You get a clear scope, timeline, and transparent quote quickly.';
+    'One message is enough to start. You get a clear scope, timeline, and transparent quote quickly, with starter plans from INR 5,000.';
 
   const featuredClientName = pickContentText(siteContent?.featured_client_name, 'Charan Organics');
   const featuredClientUrl = pickContentText(siteContent?.featured_client_url, 'https://www.charanorganics.com/');
@@ -557,6 +631,8 @@ export default function Home() {
     };
   }, [displayServices]);
 
+  const selectedServiceDetail = selectedService ? buildServiceDetail(selectedService) : null;
+
   return (
     <div className="site-root">
       <script
@@ -626,6 +702,7 @@ export default function Home() {
               <p className="site-lead">{heroDescription}</p>
               <p className="site-lead site-lead-strong">{universalBuildMessage}</p>
               <p className="site-lead site-lead-soft">{affordabilityMessage}</p>
+              <p className="site-lead site-lead-price">{startingPriceMessage}</p>
               <div className="site-hero-cta">
                 <a href="#contact" className="site-btn">
                   Discuss Your Project
@@ -886,6 +963,9 @@ export default function Home() {
             <div className="site-section-head">
               <p className="site-kicker">CLIENT CONFIDENCE</p>
               <h2 className="site-section-title">Packages built for trust and scale.</h2>
+              <p className="site-section-copy">
+                Starter engagement begins from INR 5,000. We tailor scope to your budget and business goals.
+              </p>
             </div>
             <div className="site-pricing-grid">
               {pricingCards.map((model) => (
@@ -950,7 +1030,7 @@ export default function Home() {
                 </li>
               </ul>
               <p className="site-contact-note">
-                Send one message with your idea. We can build what you want in an affordable price range.
+                Send one message with your idea. Plans start from INR 5,000 and scale based on your feature scope.
               </p>
             </div>
 
@@ -1054,18 +1134,25 @@ export default function Home() {
         <div className="site-modal-backdrop" onClick={() => setSelectedService(null)}>
           <article className="site-modal" onClick={(e) => e.stopPropagation()}>
             <button className="site-modal-close" onClick={() => setSelectedService(null)} aria-label="Close">
-              x
+              ×
             </button>
             <p className="site-kicker">SERVICE DETAIL</p>
             <h3>{selectedService.title}</h3>
-            <p>{selectedService.description}</p>
-            {selectedService.subtitle && <h4>{selectedService.subtitle}</h4>}
-            {splitTextList(selectedService.bullets).length > 0 && (
-              <ul className="site-modal-list">
-                {splitTextList(selectedService.bullets).map((bullet) => (
-                  <li key={bullet}>{bullet}</li>
-                ))}
-              </ul>
+            {selectedService.subtitle && <h4 className="site-modal-subtitle">{selectedService.subtitle}</h4>}
+            <div className="site-modal-copy">
+              {(selectedServiceDetail?.summary || []).map((paragraph, index) => (
+                <p key={`summary-${index}`}>{paragraph}</p>
+              ))}
+            </div>
+            {(selectedServiceDetail?.highlights || []).length > 0 && (
+              <>
+                <p className="site-modal-label">Scope Highlights</p>
+                <ul className="site-modal-list site-modal-list-checked">
+                  {(selectedServiceDetail?.highlights || []).map((bullet) => (
+                    <li key={bullet}>{bullet}</li>
+                  ))}
+                </ul>
+              </>
             )}
           </article>
         </div>
@@ -1075,7 +1162,7 @@ export default function Home() {
         <div className="site-modal-backdrop" onClick={() => setSelectedJob(null)}>
           <article className="site-modal" onClick={(e) => e.stopPropagation()}>
             <button className="site-modal-close" onClick={() => setSelectedJob(null)} aria-label="Close">
-              x
+              ×
             </button>
             <p className="site-kicker">JOB APPLICATION</p>
             <h3>{`Apply for ${selectedJob.title}`}</h3>
