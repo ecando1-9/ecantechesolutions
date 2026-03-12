@@ -3,12 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "dev:fresh": "npm run clean:next && next dev",
+    "dev": "next dev -p 3000",
+    "dev:fresh": "npm run clean:next-dev && next dev -p 3000",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -p 4000",
     "lint": "next lint",
-    "clean:next": "node -e \"require('fs').rmSync('.next',{recursive:true,force:true})\""
+    "clean:next": "node -e \"require('fs').rmSync('.next',{recursive:true,force:true})\"",
+    "clean:next-dev": "node -e \"require('fs').rmSync('.next-dev',{recursive:true,force:true})\""
   },
   "dependencies": {
     "next": "14.2.15",

@@ -989,8 +989,32 @@ export default function Home() {
               <p className="site-footer-proof">{deliveryProof}</p>
               <p className="site-footer-proof">{companyProof}</p>
             </div>
-            <div className="site-footer-connect">
-              <p className="site-footer-heading">Connect With Us</p>
+            <div className="site-footer-col">
+              <p className="site-footer-heading">Quick Links</p>
+              <ul className="site-footer-list">
+                <li><a href="#about">About</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="#work">Work</a></li>
+                <li><a href="#clients">Clients</a></li>
+                <li><a href="#contact">Contact</a></li>
+              </ul>
+            </div>
+            <div className="site-footer-col">
+              <p className="site-footer-heading">Core Services</p>
+              <ul className="site-footer-list">
+                <li><a href="#services">Web Development</a></li>
+                <li><a href="#services">Android App Development</a></li>
+                <li><a href="#services">Windows App Development</a></li>
+                <li><a href="#services">Custom Software Solutions</a></li>
+              </ul>
+            </div>
+            <div className="site-footer-col site-footer-connect">
+              <p className="site-footer-heading">Contact & Social</p>
+              <ul className="site-footer-list site-footer-contact-list">
+                <li><a href={`mailto:${seoConfig.business.email}`}>{seoConfig.business.email}</a></li>
+                <li><a href={`tel:${seoConfig.business.phone.replace(/\s+/g, '')}`}>{seoConfig.business.phone}</a></li>
+                <li><span>{`${seoConfig.business.city}, ${seoConfig.business.region}`}</span></li>
+              </ul>
               <div className="site-footer-socials">
                 <a
                   href={seoConfig.social.linkedin}
