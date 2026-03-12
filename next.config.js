@@ -16,6 +16,14 @@ const nextConfig = {
       },
     ],
   },
+  webpack: (config, { dev }) => {
+    if (dev) {
+      // Avoid intermittent filesystem cache rename errors on Windows during local dev.
+      config.cache = { type: 'memory' };
+    }
+
+    return config;
+  },
 }
 
 module.exports = nextConfig

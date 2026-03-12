@@ -39,6 +39,7 @@ export const seoConfig = {
   },
   social: {
     linkedin: 'https://www.linkedin.com/in/ecantech-esolutions-436a71383/',
+    instagram: 'https://www.instagram.com/ecantech_esolutions/',
   },
 };
 

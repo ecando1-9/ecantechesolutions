@@ -58,6 +58,10 @@ interface SiteContent {
   featured_client_review?: string | null;
   featured_client_reviewer?: string | null;
   capability_message?: string | null;
+  founder_name?: string | null;
+  founder_role?: string | null;
+  founder_message?: string | null;
+  founder_image_url?: string | null;
 }
 
 interface Metric {
@@ -390,6 +394,17 @@ export default function Home() {
     'Most agencies stop at design delivery. We focus on architecture, business communication, and conversion clarity across web, mobile, and desktop software. Every section and workflow is planned to help clients trust you faster.',
   );
 
+  const founderName = pickContentText(siteContent?.founder_name, 'Yuvakiran Reddy');
+  const founderRole = pickContentText(siteContent?.founder_role, 'Founder, EcanTech E-Solutions');
+  const founderMessage = pickSoftwarePitchText(
+    siteContent?.founder_message,
+    'I help businesses solve real operational and growth problems with practical software solutions. We build what your business needs, from web platforms and mobile apps to Windows applications and custom automation systems, with strong quality in an affordable range.',
+  );
+  const founderImage = pickContentText(
+    siteContent?.founder_image_url,
+    'https://res.cloudinary.com/dur6fkyoz/image/upload/v1773336396/ChatGPT_Image_Mar_12_2026_10_56_15_PM_wa8wob.png',
+  );
+
   const contactKicker = pickContentText(siteContent?.contact_kicker, 'START A CONVERSATION');
   const contactTitle = pickContentText(siteContent?.contact_title, 'Tell us what you want to build next.');
   const contactDescription = pickSoftwarePitchText(
@@ -415,7 +430,7 @@ export default function Home() {
   );
   const featuredClientReview = pickContentText(
     siteContent?.featured_client_review,
-    'I run classes and sell products in my niche business. EcanTech took time to understand every detail, asked the right questions, and built a website that helps me run and expand my business. They followed a very good process and delivered quality in an affordable range.',
+    'I teach organic product formula classes and also sell organic products. EcanTech understood my business clearly, asked the right questions, and built a website that supports both my classes and product sales. They captured every small detail I shared and delivered a good project in an affordable range.',
   );
   const featuredClientReviewer = pickContentText(
     siteContent?.featured_client_reviewer,
@@ -468,6 +483,9 @@ export default function Home() {
     return [...defaultCapabilitySignals, ...projectSignals].slice(0, 7);
   }, [siteContent?.client_signals, featuredProducts]);
 
+  const deliveryProof = `${trustMetrics[2]?.value || '12+'} software deliveries across websites, apps, and custom systems.`;
+  const companyProof = 'Trusted by startups, trainers, and growing companies for affordable and reliable delivery.';
+
   const structuredData = useMemo(() => {
     const address: Record<string, string> = {
       '@type': 'PostalAddress',
@@ -495,7 +513,7 @@ export default function Home() {
       email: seoConfig.business.email,
       areaServed: seoConfig.business.serviceArea,
       address,
-      sameAs: [seoConfig.social.linkedin],
+      sameAs: [seoConfig.social.linkedin, seoConfig.social.instagram],
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
         name: 'Web Development Services',
@@ -532,7 +550,7 @@ export default function Home() {
           url: absoluteUrl('/'),
           email: seoConfig.business.email,
           telephone: seoConfig.business.phone,
-          sameAs: [seoConfig.social.linkedin],
+          sameAs: [seoConfig.social.linkedin, seoConfig.social.instagram],
         },
         localBusiness,
       ],
@@ -684,6 +702,30 @@ export default function Home() {
                 <h3>Long-Term Support</h3>
                 <p>We keep refining after launch so your software stays reliable, secure, and ready for future growth.</p>
               </article>
+            </div>
+          </div>
+        </section>
+
+        <section className="site-section site-section-muted">
+          <div className="site-shell site-founder-grid">
+            <div className="site-founder-photo-wrap">
+              <Image
+                src={founderImage}
+                alt={`${founderName} - Founder of EcanTech E-Solutions`}
+                width={720}
+                height={720}
+                className="site-founder-photo"
+              />
+            </div>
+            <div className="site-founder-copy">
+              <p className="site-kicker">FOUNDER PROFILE</p>
+              <h2 className="site-section-title">Software solutions for any business problem, at an affordable price.</h2>
+              <p className="site-section-copy">{founderMessage}</p>
+              <div className="site-founder-meta">
+                <strong>{founderName}</strong>
+                <span>{founderRole}</span>
+              </div>
+              <a href="#contact" className="site-btn site-btn-sm">Talk With Founder</a>
             </div>
           </div>
         </section>
@@ -937,9 +979,50 @@ export default function Home() {
       </main>
 
       <footer className="site-footer">
-        <div className="site-shell site-footer-row">
-          <p>{`(c) ${new Date().getFullYear()} EcanTech E-Solutions. All rights reserved.`}</p>
-          <a href="#home">Back to top</a>
+        <div className="site-shell">
+          <div className="site-footer-top">
+            <div className="site-footer-brand">
+              <p className="site-footer-title">EcanTech E-Solutions</p>
+              <p className="site-footer-tag">
+                Web development, Android apps, Windows applications, and custom software solutions.
+              </p>
+              <p className="site-footer-proof">{deliveryProof}</p>
+              <p className="site-footer-proof">{companyProof}</p>
+            </div>
+            <div className="site-footer-connect">
+              <p className="site-footer-heading">Connect With Us</p>
+              <div className="site-footer-socials">
+                <a
+                  href={seoConfig.social.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="site-social-link"
+                  aria-label="LinkedIn"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.03-1.85-3.03-1.85 0-2.13 1.45-2.13 2.94v5.66H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43c-1.14 0-2.06-.92-2.06-2.06 0-1.14.92-2.06 2.06-2.06 1.14 0 2.06.92 2.06 2.06 0 1.14-.92 2.06-2.06 2.06zM7.12 20.45H3.56V9h3.56v11.45z" />
+                  </svg>
+                  <span>LinkedIn</span>
+                </a>
+                <a
+                  href={seoConfig.social.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="site-social-link"
+                  aria-label="Instagram"
+                >
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7.75 2h8.5A5.75 5.75 0 0 1 22 7.75v8.5A5.75 5.75 0 0 1 16.25 22h-8.5A5.75 5.75 0 0 1 2 16.25v-8.5A5.75 5.75 0 0 1 7.75 2zm0 1.8A3.95 3.95 0 0 0 3.8 7.75v8.5a3.95 3.95 0 0 0 3.95 3.95h8.5a3.95 3.95 0 0 0 3.95-3.95v-8.5a3.95 3.95 0 0 0-3.95-3.95h-8.5zm8.93 1.35a1.16 1.16 0 1 1 0 2.31 1.16 1.16 0 0 1 0-2.31zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 1.8A3.2 3.2 0 1 0 12 15.2 3.2 3.2 0 0 0 12 8.8z" />
+                  </svg>
+                  <span>Instagram</span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div className="site-footer-bottom">
+            <p>{`(c) ${new Date().getFullYear()} EcanTech E-Solutions. All rights reserved.`}</p>
+            <a href="#home">Back to top</a>
+          </div>
         </div>
       </footer>
 
