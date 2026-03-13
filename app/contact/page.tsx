@@ -5,21 +5,83 @@ import { absoluteUrl, seoConfig } from '../../lib/seo';
 export const metadata: Metadata = {
   title: 'Contact Web Development Team',
   description:
-    'Contact EcanTech E-Solutions for SEO-friendly website development, startup web app projects, and business website redesign.',
+    'Contact EcanTech E-Solutions for premium website development and custom software projects including web platforms, Android apps, Windows apps, and ERP/CRM tools.',
+  keywords: seoConfig.keywords,
   alternates: {
     canonical: absoluteUrl('/contact'),
+    languages: {
+      'en-IN': absoluteUrl('/contact'),
+      'x-default': absoluteUrl('/contact'),
+    },
   },
   openGraph: {
     title: `Contact | ${seoConfig.siteName}`,
     description:
-      'Talk to our team about startup website development, business web apps, and SEO-ready site revamps.',
+      'Talk to our team about website development, mobile apps, desktop software, and custom business systems.',
     url: absoluteUrl('/contact'),
+    siteName: seoConfig.siteName,
+    locale: seoConfig.locale,
+    images: [
+      {
+        url: seoConfig.ogImage,
+        width: 1200,
+        height: 630,
+        alt: `${seoConfig.siteName} contact page`,
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: `Contact | ${seoConfig.siteName}`,
+    description:
+      'Contact EcanTech E-Solutions for custom software development in an affordable range.',
+    images: [seoConfig.ogImage],
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 };
 
 export default function Contact() {
+  const contactStructuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'ContactPage',
+    '@id': absoluteUrl('/contact#webpage'),
+    url: absoluteUrl('/contact'),
+    name: `Contact ${seoConfig.siteName}`,
+    description:
+      'Contact page for project discussions about websites, web apps, Android apps, Windows software, ERP/CRM tools, and custom automation systems.',
+    inLanguage: 'en-IN',
+    isPartOf: {
+      '@id': absoluteUrl('/#website'),
+    },
+    about: {
+      '@id': absoluteUrl('/#organization'),
+    },
+    mainEntity: {
+      '@type': 'Organization',
+      name: seoConfig.siteName,
+      email: seoConfig.business.email,
+      telephone: seoConfig.business.phone,
+      areaServed: seoConfig.business.serviceArea,
+      sameAs: [seoConfig.social.linkedin, seoConfig.social.instagram],
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: seoConfig.business.city,
+        addressRegion: seoConfig.business.region,
+        addressCountry: seoConfig.business.countryName,
+      },
+    },
+  };
+
   return (
     <div className="site-root">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(contactStructuredData) }}
+      />
+
       <header className="site-header">
         <div className="site-shell site-header-row">
           <a href="/" className="site-logo-wrap">

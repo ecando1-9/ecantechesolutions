@@ -7,11 +7,15 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin'],
+        disallow: ['/admin', '/login', '/reset-password', '/api'],
+      },
+      {
+        userAgent: ['Googlebot', 'Bingbot'],
+        allow: '/',
+        disallow: ['/admin', '/login', '/reset-password', '/api'],
       },
     ],
     sitemap: `${seoConfig.siteUrl}/sitemap.xml`,
     host: seoConfig.siteUrl,
   };
 }
-

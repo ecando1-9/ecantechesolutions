@@ -586,11 +586,12 @@ export default function Home() {
       telephone: seoConfig.business.phone,
       email: seoConfig.business.email,
       areaServed: seoConfig.business.serviceArea,
+      priceRange: 'INR 5,000+',
       address,
       sameAs: [seoConfig.social.linkedin, seoConfig.social.instagram],
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
-        name: 'Web Development Services',
+        name: 'Software Development Services',
         itemListElement: displayServices.map((service) => ({
           '@type': 'Service',
           name: service.title,
@@ -607,6 +608,35 @@ export default function Home() {
       };
     }
 
+    const organization: Record<string, unknown> = {
+      '@type': 'Organization',
+      '@id': absoluteUrl('/#organization'),
+      name: seoConfig.siteName,
+      url: absoluteUrl('/'),
+      logo: seoConfig.ogImage,
+      email: seoConfig.business.email,
+      telephone: seoConfig.business.phone,
+      sameAs: [seoConfig.social.linkedin, seoConfig.social.instagram],
+      knowsAbout: [
+        'Web Development',
+        'Android App Development',
+        'Windows Application Development',
+        'Custom Software Development',
+        'ERP and CRM Solutions',
+      ],
+    };
+
+    const serviceListItems = displayServices.map((service, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'Service',
+        name: service.title,
+        description: service.description,
+        provider: { '@id': absoluteUrl('/#organization') },
+      },
+    }));
+
     return {
       '@context': 'https://schema.org',
       '@graph': [
@@ -616,20 +646,62 @@ export default function Home() {
           url: absoluteUrl('/'),
           name: seoConfig.siteName,
           inLanguage: 'en-IN',
+          potentialAction: {
+            '@type': 'CommunicateAction',
+            target: absoluteUrl('/#contact'),
+            name: 'Start a software project discussion',
+          },
         },
         {
-          '@type': 'Organization',
-          '@id': absoluteUrl('/#organization'),
-          name: seoConfig.siteName,
+          '@type': 'WebPage',
+          '@id': absoluteUrl('/#webpage'),
           url: absoluteUrl('/'),
-          email: seoConfig.business.email,
-          telephone: seoConfig.business.phone,
-          sameAs: [seoConfig.social.linkedin, seoConfig.social.instagram],
+          name: heroTitle,
+          description: heroDescription,
+          isPartOf: { '@id': absoluteUrl('/#website') },
+          about: { '@id': absoluteUrl('/#organization') },
+          primaryImageOfPage: seoConfig.ogImage,
+          inLanguage: 'en-IN',
+        },
+        organization,
+        {
+          '@type': 'Service',
+          '@id': absoluteUrl('/#primary-service'),
+          name: 'Web, Android, Windows, and Custom Software Development',
+          provider: { '@id': absoluteUrl('/#organization') },
+          serviceType: 'Custom Software Development',
+          areaServed: seoConfig.business.serviceArea,
+          offers: {
+            '@type': 'Offer',
+            url: absoluteUrl('/#contact'),
+            priceCurrency: 'INR',
+            price: '5000',
+            availability: 'https://schema.org/InStock',
+            description: 'Starter plans begin from INR 5,000 with clear scope and timeline.',
+          },
+        },
+        {
+          '@type': 'ItemList',
+          '@id': absoluteUrl('/#service-list'),
+          name: 'Software development service list',
+          itemListElement: serviceListItems,
+        },
+        {
+          '@type': 'Review',
+          '@id': absoluteUrl('/#featured-client-review'),
+          reviewBody: featuredClientReview,
+          author: {
+            '@type': 'Person',
+            name: featuredClientReviewer,
+          },
+          itemReviewed: {
+            '@id': absoluteUrl('/#organization'),
+          },
         },
         localBusiness,
       ],
     };
-  }, [displayServices]);
+  }, [displayServices, featuredClientReview, featuredClientReviewer, heroDescription, heroTitle]);
 
   const selectedServiceDetail = selectedService ? buildServiceDetail(selectedService) : null;
 

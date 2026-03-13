@@ -1,10 +1,13 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { absoluteUrl, seoConfig } from '../lib/seo';
 
 const geoMeta: Record<string, string> = {
   'geo.region': `${seoConfig.business.countryCode}-${seoConfig.business.regionCode}`,
   'geo.placename': `${seoConfig.business.city}, ${seoConfig.business.region}, ${seoConfig.business.countryName}`,
+  'geo.country': seoConfig.business.countryCode,
+  language: 'en-IN',
+  distribution: 'global',
 };
 
 if (seoConfig.business.latitude && seoConfig.business.longitude) {
@@ -12,29 +15,45 @@ if (seoConfig.business.latitude && seoConfig.business.longitude) {
   geoMeta.ICBM = `${seoConfig.business.latitude}, ${seoConfig.business.longitude}`;
 }
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#0b111b',
+  colorScheme: 'dark',
+};
+
 export const metadata: Metadata = {
   title: {
     default: seoConfig.defaultTitle,
     template: `%s | ${seoConfig.siteName}`,
   },
-  description: seoConfig.defaultDescription,
   metadataBase: new URL(seoConfig.siteUrl),
-  keywords: [
-    'web development company',
-    'website development services',
-    'startup website development',
-    'seo friendly website',
-    'business website design',
-    'web development india',
-    'hyderabad web development',
-    'next.js development',
-    'custom web applications',
-  ],
+  applicationName: seoConfig.siteName,
+  referrer: 'origin-when-cross-origin',
+  creator: seoConfig.siteName,
+  publisher: seoConfig.siteName,
+  category: 'Software Development Services',
+  classification: 'Web, mobile, and custom software development',
+  authors: [{ name: seoConfig.siteName, url: absoluteUrl('/') }],
+  description: seoConfig.defaultDescription,
+  keywords: seoConfig.keywords,
   alternates: {
     canonical: absoluteUrl('/'),
     languages: {
       'en-IN': absoluteUrl('/'),
+      'x-default': absoluteUrl('/'),
     },
+  },
+  manifest: absoluteUrl('/manifest.webmanifest'),
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  icons: {
+    icon: [{ url: seoConfig.ogImage, type: 'image/png' }],
+    shortcut: [seoConfig.ogImage],
+    apple: [{ url: seoConfig.ogImage }],
   },
   openGraph: {
     type: 'website',
@@ -61,6 +80,7 @@ export const metadata: Metadata = {
   robots: {
     index: true,
     follow: true,
+    nocache: false,
     googleBot: {
       index: true,
       follow: true,
@@ -81,7 +101,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en-IN">
       <body>{children}</body>
     </html>
   );

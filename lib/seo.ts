@@ -1,4 +1,19 @@
 const FALLBACK_SITE_URL = 'https://ecantechesolutions.vercel.app';
+const FALLBACK_LAT = '17.3850';
+const FALLBACK_LNG = '78.4867';
+
+const defaultKeywords = [
+  'software development company',
+  'web development company',
+  'custom software development',
+  'android app development',
+  'windows application development',
+  'erp and crm development',
+  'startup software solutions',
+  'seo friendly website development',
+  'hyderabad software company',
+  'india web and app development',
+];
 
 function normalizeBaseUrl(url: string | undefined): string {
   if (!url) {
@@ -13,15 +28,29 @@ function normalizeBaseUrl(url: string | undefined): string {
   }
 }
 
+function parseKeywords(value: string | undefined): string[] {
+  if (!value) {
+    return defaultKeywords;
+  }
+
+  const parsed = value
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  return parsed.length > 0 ? parsed : defaultKeywords;
+}
+
 export const seoConfig = {
   siteName: 'EcanTech E-Solutions',
   siteUrl: normalizeBaseUrl(process.env.NEXT_PUBLIC_SITE_URL),
-  defaultTitle: 'EcanTech E-Solutions | Web Development Company',
+  defaultTitle: 'EcanTech E-Solutions | Web, App, and Custom Software Development',
   defaultDescription:
-    'Web development, business websites, and scalable web applications for startups and growing companies.',
+    'Premium websites and custom software solutions for growing businesses. We build web platforms, Android apps, Windows applications, ERP/CRM tools, and automation systems in an affordable range.',
   ogImage:
     'https://res.cloudinary.com/dwnpt7fdp/image/upload/v1767676082/ChatGPT_Image_Nov_17_2025_07_19_54_AM_jxpou0.png',
   locale: 'en_IN',
+  keywords: parseKeywords(process.env.NEXT_PUBLIC_SEO_KEYWORDS),
   business: {
     type: 'ProfessionalService',
     phone: process.env.NEXT_PUBLIC_BUSINESS_PHONE || '+91 8897337784',
@@ -33,8 +62,8 @@ export const seoConfig = {
     postalCode: process.env.NEXT_PUBLIC_BUSINESS_POSTAL_CODE || '',
     countryCode: process.env.NEXT_PUBLIC_BUSINESS_COUNTRY_CODE || 'IN',
     countryName: process.env.NEXT_PUBLIC_BUSINESS_COUNTRY_NAME || 'India',
-    latitude: process.env.NEXT_PUBLIC_BUSINESS_LAT || '',
-    longitude: process.env.NEXT_PUBLIC_BUSINESS_LNG || '',
+    latitude: process.env.NEXT_PUBLIC_BUSINESS_LAT || FALLBACK_LAT,
+    longitude: process.env.NEXT_PUBLIC_BUSINESS_LNG || FALLBACK_LNG,
     serviceArea: process.env.NEXT_PUBLIC_BUSINESS_SERVICE_AREA || 'India',
   },
   social: {

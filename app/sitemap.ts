@@ -8,15 +8,26 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: absoluteUrl('/'),
       lastModified: now,
-      changeFrequency: 'weekly',
+      changeFrequency: 'daily',
       priority: 1,
+      alternates: {
+        languages: {
+          'en-IN': absoluteUrl('/'),
+          'x-default': absoluteUrl('/'),
+        },
+      },
     },
     {
       url: absoluteUrl('/contact'),
       lastModified: now,
       changeFrequency: 'monthly',
       priority: 0.8,
+      alternates: {
+        languages: {
+          'en-IN': absoluteUrl('/contact'),
+          'x-default': absoluteUrl('/contact'),
+        },
+      },
     },
   ];
 }
-
