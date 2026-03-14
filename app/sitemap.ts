@@ -3,6 +3,7 @@ import { absoluteUrl } from '../lib/seo';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
+  const legalPages = ['/privacy-policy', '/terms-and-conditions', '/refund-policy', '/cookie-policy'];
 
   return [
     {
@@ -29,5 +30,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
         },
       },
     },
+    ...legalPages.map((path) => ({
+      url: absoluteUrl(path),
+      lastModified: now,
+      changeFrequency: 'yearly' as const,
+      priority: 0.5,
+      alternates: {
+        languages: {
+          'en-IN': absoluteUrl(path),
+          'x-default': absoluteUrl(path),
+        },
+      },
+    })),
   ];
 }

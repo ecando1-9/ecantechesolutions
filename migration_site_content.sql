@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS public.site_content (
   pricing_cards text,
   featured_client_name text,
   featured_client_url text,
+  featured_client_contact_url text,
   featured_client_summary text,
   featured_client_outcomes text,
   capability_message text
@@ -26,6 +27,7 @@ CREATE TABLE IF NOT EXISTS public.site_content (
 -- Ensure new columns exist for older tables as well.
 ALTER TABLE public.site_content ADD COLUMN IF NOT EXISTS featured_client_name text;
 ALTER TABLE public.site_content ADD COLUMN IF NOT EXISTS featured_client_url text;
+ALTER TABLE public.site_content ADD COLUMN IF NOT EXISTS featured_client_contact_url text;
 ALTER TABLE public.site_content ADD COLUMN IF NOT EXISTS featured_client_summary text;
 ALTER TABLE public.site_content ADD COLUMN IF NOT EXISTS featured_client_outcomes text;
 ALTER TABLE public.site_content ADD COLUMN IF NOT EXISTS capability_message text;
@@ -47,6 +49,7 @@ INSERT INTO public.site_content (
   pricing_cards,
   featured_client_name,
   featured_client_url,
+  featured_client_contact_url,
   featured_client_summary,
   featured_client_outcomes,
   capability_message
@@ -67,6 +70,7 @@ SELECT
   E'Starter Website|From INR 5,000|Ideal for early-stage business presence with clear messaging and lead capture.|5-8 sections;Responsive layout;Contact form and basic SEO\nGrowth Website|From INR 18,000|For brands that need stronger authority, more pages, and conversion-focused flow.|10-20 pages;Custom components;Analytics and speed optimization\nScale Platform|Custom Quote|For larger delivery scope, including 40+ page builds and product-style experiences.|40+ pages;Admin workflows;Maintenance support plan',
   'Charan Organics',
   'https://www.charanorganics.com/',
+  'https://api.whatsapp.com/send/?phone=918247838125&text&type=phone_number&app_absent=0',
   'We delivered a clean, trustworthy website experience for Charan Organics with better business presentation and smoother customer communication.',
   E'Professional and premium brand presentation\nClear product and business information structure\nMobile-friendly performance and responsive layout',
   'Need any kind of software or website for your business? We build fully custom solutions at affordable pricing with the exact features you need.'

@@ -821,6 +821,71 @@ img {
     color: var(--text-300);
 }
 
+.site-legal-shell {
+    max-width: 980px;
+}
+
+.site-legal-updated {
+    margin: 0.7rem 0 0;
+    color: #9dc1ef;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.site-legal-grid {
+    display: grid;
+    gap: 0.9rem;
+    margin-top: 1.25rem;
+}
+
+.site-legal-block {
+    border: 1px solid rgba(138, 160, 194, 0.2);
+    border-radius: 14px;
+    padding: 1rem;
+    background: rgba(16, 26, 41, 0.74);
+}
+
+.site-legal-block h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+}
+
+.site-legal-block p {
+    margin: 0.6rem 0 0;
+    color: var(--text-300);
+    font-size: 0.92rem;
+}
+
+.site-legal-block ul {
+    margin: 0.7rem 0 0;
+    padding-left: 1rem;
+    color: var(--text-300);
+    font-size: 0.9rem;
+}
+
+.site-legal-block li {
+    margin-bottom: 0.35rem;
+}
+
+.site-legal-cta {
+    margin-top: 1rem;
+    border: 1px solid rgba(138, 160, 194, 0.22);
+    border-radius: 12px;
+    background: rgba(11, 17, 27, 0.72);
+    padding: 0.85rem 1rem;
+}
+
+.site-legal-cta p {
+    margin: 0;
+    color: var(--text-300);
+    font-size: 0.9rem;
+}
+
+.site-legal-cta a {
+    color: var(--accent-cyan);
+}
+
 .site-founder-grid {
     display: grid;
     grid-template-columns: 0.78fr 1.22fr;
@@ -907,7 +972,8 @@ img {
 .site-process-grid,
 .site-pricing-grid,
 .site-work-grid,
-.site-job-grid {
+.site-job-grid,
+.site-faq-grid {
     display: grid;
     gap: 1rem;
 }
@@ -1144,8 +1210,17 @@ img {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 0.75rem;
     margin-bottom: 0.7rem;
+}
+
+.site-client-card-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
 }
 
 .site-client-brand {
@@ -1277,6 +1352,36 @@ img {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+.site-faq-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.site-faq-card {
+    border: 1px solid rgba(138, 160, 194, 0.2);
+    border-radius: 16px;
+    padding: 1rem;
+    background: rgba(16, 26, 41, 0.78);
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.site-faq-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(79, 140, 255, 0.5);
+}
+
+.site-faq-card h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1rem;
+}
+
+.site-faq-card p {
+    margin: 0.55rem 0 0;
+    color: var(--text-300);
+    font-size: 0.9rem;
+    line-height: 1.65;
+}
+
 .site-job-card {
     border: 1px solid rgba(138, 160, 194, 0.2);
     border-radius: 16px;
@@ -1401,6 +1506,23 @@ img {
     box-shadow: 0 0 0 2px var(--ring);
 }
 
+.site-honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.site-turnstile-wrap {
+    margin-top: 0.35rem;
+}
+
+.site-turnstile-wrap iframe {
+    max-width: 100%;
+}
+
 .site-form-status {
     margin: 0.4rem 0 0;
     font-size: 0.84rem;
@@ -1420,9 +1542,13 @@ img {
     background: rgba(7, 11, 18, 0.86);
 }
 
+.site-mobile-leadbar {
+    display: none;
+}
+
 .site-footer-top {
     display: grid;
-    grid-template-columns: 1.25fr 0.8fr 0.95fr 1.05fr;
+    grid-template-columns: 1.25fr 0.8fr 0.95fr 0.9fr 1.05fr;
     align-items: flex-start;
     gap: 1.2rem;
     padding: 1rem 0 0.75rem;
@@ -1563,6 +1689,13 @@ img {
     gap: 1rem;
     border-top: 1px solid rgba(138, 160, 194, 0.12);
     padding: 0.75rem 0 0.95rem;
+}
+
+.site-footer-bottom-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
 }
 
 .site-footer p,
@@ -1744,7 +1877,8 @@ img {
     .site-job-grid,
     .site-service-grid,
     .site-work-grid,
-    .site-client-spotlight-grid {
+    .site-client-spotlight-grid,
+    .site-faq-grid {
         grid-template-columns: 1fr;
     }
 }
@@ -1816,6 +1950,43 @@ img {
 
     .site-metric-row {
         grid-template-columns: 1fr;
+    }
+
+    .site-contact-section {
+        padding-bottom: 8rem;
+    }
+
+    .site-mobile-leadbar {
+        position: fixed;
+        left: 0.75rem;
+        right: 0.75rem;
+        bottom: 0.75rem;
+        z-index: 35;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.55rem;
+    }
+
+    .site-mobile-lead-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        padding: 0.72rem 0.9rem;
+        font-size: 0.84rem;
+        font-weight: 800;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 20px rgba(3, 8, 15, 0.5);
+    }
+
+    .site-mobile-lead-btn-call {
+        background: linear-gradient(135deg, #1d4ed8, #2563eb);
+    }
+
+    .site-mobile-lead-btn-whatsapp {
+        background: linear-gradient(135deg, #16a34a, #22c55e);
     }
 }
 

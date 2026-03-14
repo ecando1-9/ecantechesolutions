@@ -39,6 +39,7 @@ export default function Admin() {
     pricing_cards: '',
     featured_client_name: '',
     featured_client_url: '',
+    featured_client_contact_url: '',
     featured_client_summary: '',
     featured_client_outcomes: '',
     capability_message: ''
@@ -192,6 +193,7 @@ export default function Admin() {
       pricing_cards: data.pricing_cards || '',
       featured_client_name: data.featured_client_name || '',
       featured_client_url: data.featured_client_url || '',
+      featured_client_contact_url: data.featured_client_contact_url || '',
       featured_client_summary: data.featured_client_summary || '',
       featured_client_outcomes: data.featured_client_outcomes || '',
       capability_message: data.capability_message || ''
@@ -1045,6 +1047,16 @@ export default function Admin() {
                 value={siteContentForm.featured_client_url}
                 onChange={(e) => setSiteContentForm({ ...siteContentForm, featured_client_url: e.target.value })}
                 placeholder="https://www.charanorganics.com/"
+              />
+            </div>
+            <div className="form-group">
+              <label htmlFor="featured-client-contact-url">Featured Client Contact URL (WhatsApp)</label>
+              <input
+                type="url"
+                id="featured-client-contact-url"
+                value={siteContentForm.featured_client_contact_url}
+                onChange={(e) => setSiteContentForm({ ...siteContentForm, featured_client_contact_url: e.target.value })}
+                placeholder="https://api.whatsapp.com/send/?phone=918247838125&text&type=phone_number&app_absent=0"
               />
             </div>
             <div className="form-group">

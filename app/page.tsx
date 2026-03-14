@@ -1,9 +1,28 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { trackEvent } from '../lib/analytics';
 import { supabase } from '../lib/supabase';
 import { absoluteUrl, seoConfig } from '../lib/seo';
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (
+        container: HTMLElement,
+        options: {
+          sitekey: string;
+          callback?: (token: string) => void;
+          'error-callback'?: () => void;
+          'expired-callback'?: () => void;
+        },
+      ) => string;
+      reset?: (widgetId?: string) => void;
+      remove?: (widgetId?: string) => void;
+    };
+  }
+}
 
 interface Service {
   id: number;
@@ -52,6 +71,7 @@ interface SiteContent {
   pricing_cards?: string | null;
   featured_client_name?: string | null;
   featured_client_url?: string | null;
+  featured_client_contact_url?: string | null;
   featured_client_logo_url?: string | null;
   featured_client_summary?: string | null;
   featured_client_outcomes?: string | null;
@@ -81,12 +101,18 @@ interface PricingCard {
   points: string[];
 }
 
+interface FAQItem {
+  question: string;
+  answer: string;
+}
+
 const navItems = [
   { label: 'Home', href: '#home' },
   { label: 'About', href: '#about' },
   { label: 'Services', href: '#services' },
   { label: 'Work', href: '#work' },
   { label: 'Clients', href: '#clients' },
+  { label: 'FAQ', href: '#faq' },
   { label: 'Contact', href: '#contact' },
 ];
 
@@ -166,6 +192,39 @@ const defaultCapabilitySignals = [
   'Windows Application Development',
   'Custom Software Solutions',
   'Affordable Build Plans',
+];
+
+const defaultFaqItems: FAQItem[] = [
+  {
+    question: 'What software services do you provide?',
+    answer:
+      'We build websites, web platforms, Android apps, Windows desktop applications, ERP/CRM tools, dashboards, portals, and custom automation systems.',
+  },
+  {
+    question: 'What is your starting price?',
+    answer:
+      'Starter plans begin from INR 5,000. Final pricing depends on page count, feature complexity, integrations, and delivery timeline.',
+  },
+  {
+    question: 'Can you build software for any industry?',
+    answer:
+      'Yes. We adapt architecture and UX based on business model, operations, and user journey for your specific domain.',
+  },
+  {
+    question: 'Do you provide SEO-friendly development?',
+    answer:
+      'Yes. We implement structured metadata, responsive performance, crawlable pages, and technical SEO foundations.',
+  },
+  {
+    question: 'Will my project work on mobile, tablet, and desktop?',
+    answer:
+      'Yes. We deliver responsive and device-friendly experiences, and we validate layouts across major screen sizes.',
+  },
+  {
+    question: 'How do we start a project?',
+    answer:
+      'Send your requirement once through contact form, call, or WhatsApp. We share scope, timeline, and quote with clear milestones.',
+  },
 ];
 
 function splitTextList(value: string | string[] | null | undefined): string[] {
@@ -354,6 +413,11 @@ export default function Home() {
     type: 'idle',
     message: '',
   });
+  const [formStartedAt] = useState(() => Date.now());
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const turnstileContainerRef = useRef<HTMLDivElement | null>(null);
+  const turnstileWidgetIdRef = useRef<string | null>(null);
+  const turnstileSiteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || '';
 
   useEffect(() => {
     const fetchData = async () => {
@@ -413,6 +477,47 @@ export default function Home() {
     }
   }, []);
 
+  useEffect(() => {
+    if (!turnstileSiteKey || typeof window === 'undefined' || !turnstileContainerRef.current) {
+      return;
+    }
+
+    const container = turnstileContainerRef.current;
+
+    const renderTurnstile = () => {
+      if (!window.turnstile || !container || turnstileWidgetIdRef.current) {
+        return;
+      }
+
+      const widgetId = window.turnstile.render(container, {
+        sitekey: turnstileSiteKey,
+        callback: (token: string) => setTurnstileToken(token),
+        'expired-callback': () => setTurnstileToken(''),
+        'error-callback': () => setTurnstileToken(''),
+      });
+
+      turnstileWidgetIdRef.current = widgetId;
+    };
+
+    if (window.turnstile) {
+      renderTurnstile();
+    } else {
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.async = true;
+      script.defer = true;
+      script.onload = renderTurnstile;
+      document.head.appendChild(script);
+    }
+
+    return () => {
+      if (turnstileWidgetIdRef.current && window.turnstile?.remove) {
+        window.turnstile.remove(turnstileWidgetIdRef.current);
+        turnstileWidgetIdRef.current = null;
+      }
+    };
+  }, [turnstileSiteKey]);
+
   const handleContactSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setContactStatus({ type: 'idle', message: '' });
@@ -421,21 +526,57 @@ export default function Home() {
     const name = (form.elements.namedItem('name') as HTMLInputElement).value;
     const email = (form.elements.namedItem('email') as HTMLInputElement).value;
     const message = (form.elements.namedItem('message') as HTMLTextAreaElement).value;
+    const companyWebsite = (form.elements.namedItem('companyWebsite') as HTMLInputElement).value;
+
+    if (turnstileSiteKey && !turnstileToken) {
+      setContactStatus({
+        type: 'error',
+        message: 'Please complete captcha verification before submitting.',
+      });
+      return;
+    }
 
     try {
-      const { error } = await supabase.from('contacts').insert([{ name, email, message }]);
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          email,
+          message,
+          companyWebsite,
+          startedAt: formStartedAt,
+          turnstileToken,
+        }),
+      });
 
-      if (error) {
-        throw error;
+      const data = (await response.json()) as { message?: string };
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Unable to send message right now.');
       }
 
       form.reset();
+      setTurnstileToken('');
+      if (turnstileWidgetIdRef.current && window.turnstile?.reset) {
+        window.turnstile.reset(turnstileWidgetIdRef.current);
+      }
+
+      trackEvent('generate_lead', {
+        event_category: 'contact_form',
+        event_label: 'homepage',
+      });
+
       setContactStatus({
         type: 'success',
         message: 'Thanks. Your message has been sent. We will get back to you shortly.',
       });
     } catch (error: any) {
       console.error('Error sending message:', error);
+      trackEvent('contact_form_error', {
+        event_category: 'contact_form',
+        event_label: 'homepage',
+      });
       setContactStatus({
         type: 'error',
         message: `Unable to send message right now: ${error?.message || 'Unknown error'}`,
@@ -447,6 +588,26 @@ export default function Home() {
     e.preventDefault();
     alert('Application submitted successfully. Our team will contact you.');
     setSelectedJob(null);
+  };
+
+  const callHref = `tel:${seoConfig.business.phone.replace(/\s+/g, '')}`;
+  const whatsappNumber = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || seoConfig.business.phone).replace(/[^\d]/g, '');
+  const whatsappHref = whatsappNumber
+    ? `https://wa.me/${whatsappNumber}?text=${encodeURIComponent('Hi EcanTech team, I want to discuss a software project.')}`
+    : '#contact';
+
+  const handleCallClick = (source: string) => {
+    trackEvent('click_to_call', {
+      event_category: 'engagement',
+      event_label: source,
+    });
+  };
+
+  const handleWhatsAppClick = (source: string) => {
+    trackEvent('click_whatsapp', {
+      event_category: 'engagement',
+      event_label: source,
+    });
   };
 
   const displayServices = services.length > 0 ? services : fallbackServices;
@@ -494,6 +655,10 @@ export default function Home() {
 
   const featuredClientName = pickContentText(siteContent?.featured_client_name, 'Charan Organics');
   const featuredClientUrl = pickContentText(siteContent?.featured_client_url, 'https://www.charanorganics.com/');
+  const featuredClientContactUrl = pickContentText(
+    siteContent?.featured_client_contact_url,
+    'https://api.whatsapp.com/send/?phone=918247838125&text&type=phone_number&app_absent=0',
+  );
   const featuredClientLogo = pickContentText(
     siteContent?.featured_client_logo_url,
     'https://res.cloudinary.com/dur6fkyoz/image/upload/v1773331762/charan-emblem-tight_c2mcw3.png',
@@ -556,6 +721,7 @@ export default function Home() {
     const projectSignals = featuredProducts.map((project) => project.name);
     return [...defaultCapabilitySignals, ...projectSignals].slice(0, 7);
   }, [siteContent?.client_signals, featuredProducts]);
+  const faqItems = defaultFaqItems;
 
   const deliveryProof = `${trustMetrics[2]?.value || '12+'} software deliveries across websites, apps, and custom systems.`;
   const companyProof = 'Trusted by startups, trainers, and growing companies for affordable and reliable delivery.';
@@ -698,10 +864,22 @@ export default function Home() {
             '@id': absoluteUrl('/#organization'),
           },
         },
+        {
+          '@type': 'FAQPage',
+          '@id': absoluteUrl('/#faq'),
+          mainEntity: faqItems.map((faq) => ({
+            '@type': 'Question',
+            name: faq.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: faq.answer,
+            },
+          })),
+        },
         localBusiness,
       ],
     };
-  }, [displayServices, featuredClientReview, featuredClientReviewer, heroDescription, heroTitle]);
+  }, [displayServices, faqItems, featuredClientReview, featuredClientReviewer, heroDescription, heroTitle]);
 
   const selectedServiceDetail = selectedService ? buildServiceDetail(selectedService) : null;
 
@@ -1004,9 +1182,14 @@ export default function Home() {
                     />
                     <h3>{featuredClientName}</h3>
                   </div>
-                  <a href={featuredClientUrl} target="_blank" rel="noopener noreferrer" className="site-inline-link">
-                    Visit Live Website
-                  </a>
+                  <div className="site-client-card-actions">
+                    <a href={featuredClientUrl} target="_blank" rel="noopener noreferrer" className="site-inline-link">
+                      Visit Live Website
+                    </a>
+                    <a href={featuredClientContactUrl} target="_blank" rel="noopener noreferrer" className="site-inline-link">
+                      Client WhatsApp
+                    </a>
+                  </div>
                 </div>
                 <p>{featuredClientSummary}</p>
                 <ul className="site-client-outcomes">
@@ -1056,6 +1239,23 @@ export default function Home() {
           </div>
         </section>
 
+        <section id="faq" className="site-section site-section-muted">
+          <div className="site-shell">
+            <div className="site-section-head">
+              <p className="site-kicker">FAQ</p>
+              <h2 className="site-section-title">Answers to common client questions.</h2>
+            </div>
+            <div className="site-faq-grid">
+              {faqItems.map((faq) => (
+                <article key={faq.question} className="site-faq-card">
+                  <h3>{faq.question}</h3>
+                  <p>{faq.answer}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className="site-section site-section-muted" id="careers">
           <div className="site-shell">
             <div className="site-section-head">
@@ -1093,7 +1293,23 @@ export default function Home() {
               <p className="site-contact-trust">{trustContactMessage}</p>
               <ul>
                 <li>Email: <a href={`mailto:${seoConfig.business.email}`}>{seoConfig.business.email}</a></li>
-                <li>Phone: <a href={`tel:${seoConfig.business.phone.replace(/\s+/g, '')}`}>{seoConfig.business.phone}</a></li>
+                <li>
+                  Phone:{' '}
+                  <a href={callHref} onClick={() => handleCallClick('contact-panel')}>
+                    {seoConfig.business.phone}
+                  </a>
+                </li>
+                <li>
+                  WhatsApp:{' '}
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => handleWhatsAppClick('contact-panel')}
+                  >
+                    Chat on WhatsApp
+                  </a>
+                </li>
                 <li>
                   LinkedIn:{' '}
                   <a href={seoConfig.social.linkedin} target="_blank" rel="noopener noreferrer">
@@ -1115,6 +1331,16 @@ export default function Home() {
 
               <label htmlFor="message">Project Brief</label>
               <textarea id="message" name="message" rows={5} required placeholder="Share your goals, timeline, and pages/features needed." />
+              <input
+                type="text"
+                id="companyWebsite"
+                name="companyWebsite"
+                tabIndex={-1}
+                autoComplete="off"
+                className="site-honeypot"
+                aria-hidden="true"
+              />
+              {turnstileSiteKey && <div className="site-turnstile-wrap" ref={turnstileContainerRef}></div>}
 
               <button type="submit" className="site-btn">
                 Send Message
@@ -1129,6 +1355,21 @@ export default function Home() {
           </div>
         </section>
       </main>
+
+      <div className="site-mobile-leadbar" aria-label="Quick contact options">
+        <a href={callHref} className="site-mobile-lead-btn site-mobile-lead-btn-call" onClick={() => handleCallClick('sticky-mobile')}>
+          Call Now
+        </a>
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="site-mobile-lead-btn site-mobile-lead-btn-whatsapp"
+          onClick={() => handleWhatsAppClick('sticky-mobile')}
+        >
+          WhatsApp
+        </a>
+      </div>
 
       <footer className="site-footer">
         <div className="site-shell">
@@ -1148,6 +1389,7 @@ export default function Home() {
                 <li><a href="#services">Services</a></li>
                 <li><a href="#work">Work</a></li>
                 <li><a href="#clients">Clients</a></li>
+                <li><a href="#faq">FAQ</a></li>
                 <li><a href="#contact">Contact</a></li>
               </ul>
             </div>
@@ -1160,11 +1402,24 @@ export default function Home() {
                 <li><a href="#services">Custom Software Solutions</a></li>
               </ul>
             </div>
+            <div className="site-footer-col">
+              <p className="site-footer-heading">Legal</p>
+              <ul className="site-footer-list">
+                <li><a href="/privacy-policy">Privacy Policy</a></li>
+                <li><a href="/terms-and-conditions">Terms & Conditions</a></li>
+                <li><a href="/refund-policy">Refund Policy</a></li>
+                <li><a href="/cookie-policy">Cookie Policy</a></li>
+              </ul>
+            </div>
             <div className="site-footer-col site-footer-connect">
               <p className="site-footer-heading">Contact & Social</p>
               <ul className="site-footer-list site-footer-contact-list">
                 <li><a href={`mailto:${seoConfig.business.email}`}>{seoConfig.business.email}</a></li>
-                <li><a href={`tel:${seoConfig.business.phone.replace(/\s+/g, '')}`}>{seoConfig.business.phone}</a></li>
+                <li>
+                  <a href={callHref} onClick={() => handleCallClick('footer')}>
+                    {seoConfig.business.phone}
+                  </a>
+                </li>
                 <li><span>{`${seoConfig.business.city}, ${seoConfig.business.region}`}</span></li>
               </ul>
               <div className="site-footer-socials">
@@ -1197,7 +1452,10 @@ export default function Home() {
           </div>
           <div className="site-footer-bottom">
             <p>{`(c) ${new Date().getFullYear()} EcanTech E-Solutions. All rights reserved.`}</p>
-            <a href="#home">Back to top</a>
+            <div className="site-footer-bottom-links">
+              <a href="/sitemap.xml">Sitemap</a>
+              <a href="#home">Back to top</a>
+            </div>
           </div>
         </div>
       </footer>
