@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { absoluteUrl } from '../lib/seo';
 
+export const revalidate = 86400;
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   const legalPages = ['/privacy-policy', '/terms-and-conditions', '/refund-policy', '/cookie-policy'];

@@ -1,6 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { seoConfig } from '../lib/seo';
 
+export const revalidate = 86400;
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
@@ -16,6 +18,5 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
     sitemap: `${seoConfig.siteUrl}/sitemap.xml`,
-    host: seoConfig.siteUrl,
   };
 }
