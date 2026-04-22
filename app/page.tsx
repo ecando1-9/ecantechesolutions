@@ -571,7 +571,8 @@ export default function Home() {
         type: 'success',
         message: 'Thanks. Your message has been sent. We will get back to you shortly.',
       });
-    } catch (error: any) {
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : 'Unknown error';
       console.error('Error sending message:', error);
       trackEvent('contact_form_error', {
         event_category: 'contact_form',
@@ -579,14 +580,19 @@ export default function Home() {
       });
       setContactStatus({
         type: 'error',
-        message: `Unable to send message right now: ${error?.message || 'Unknown error'}`,
+        message: `Unable to send message right now: ${message}`,
       });
     }
   };
 
   const handleJobApplication = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    alert('Application submitted successfully. Our team will contact you.');
+    // TODO: wire up a real job-application API endpoint.
+    // For now, show a polite confirmation and close the modal.
+    setContactStatus({
+      type: 'success',
+      message: 'Application received. Our team will get in touch with you soon.',
+    });
     setSelectedJob(null);
   };
 

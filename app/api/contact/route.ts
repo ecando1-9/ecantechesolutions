@@ -1,34 +1,26 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 
-const RATE_WINDOW_MS = 10 * 60 * 1000;
+// ─── Rate limiting ────────────────────────────────────────────────────────────
+const RATE_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const RATE_LIMIT_MAX = 5;
+const MAX_BUCKET_SIZE = 5_000; // prevent unbounded memory growth
 
 const requestBucket = new Map<string, { count: number; windowStart: number }>();
 
-function cleanString(value: unknown): string {
-  if (typeof value !== 'string') {
-    return '';
-  }
-
-  return value.replace(/\s+/g, ' ').trim();
-}
-
-function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-}
-
-function getClientIp(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for');
-  if (forwarded) {
-    return forwarded.split(',')[0].trim();
-  }
-
-  const realIp = request.headers.get('x-real-ip');
-  return realIp?.trim() || 'unknown';
+/** Prune expired entries when the bucket grows large. */
+function pruneExpiredEntries(): void {
+  if (requestBucket.size < MAX_BUCKET_SIZE) return;
+  const now = Date.now();
+  Array.from(requestBucket.entries()).forEach(([key, entry]) => {
+    if (now - entry.windowStart > RATE_WINDOW_MS) {
+      requestBucket.delete(key);
+    }
+  });
 }
 
 function isRateLimited(ip: string): boolean {
+  pruneExpiredEntries();
   const now = Date.now();
   const existing = requestBucket.get(ip);
 
@@ -38,23 +30,53 @@ function isRateLimited(ip: string): boolean {
   }
 
   existing.count += 1;
-  requestBucket.set(ip, existing);
   return existing.count > RATE_LIMIT_MAX;
 }
 
+// ─── Input helpers ────────────────────────────────────────────────────────────
+
+/**
+ * Strip every control character and collapse whitespace.
+ * Prevents null-byte / CRLF injection while keeping printable text intact.
+ */
+function cleanString(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  return value
+    .replace(/[\x00-\x1F\x7F]/g, '') // strip control chars
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Strict email check — rejects consecutive dots, TLDs shorter than 2 chars,
+ * and anything that deviates from a <local>@<domain>.<tld> shape.
+ */
+function isValidEmail(email: string): boolean {
+  return /^[^\s@+]+@[^\s@]+\.[a-z]{2,}$/i.test(email) && !email.includes('..');
+}
+
+function getClientIp(request: Request): string {
+  const forwarded = request.headers.get('x-forwarded-for');
+  if (forwarded) {
+    // Take the first (leftmost) IP, strip port if present
+    return forwarded.split(',')[0].trim().replace(/:\d+$/, '');
+  }
+  return request.headers.get('x-real-ip')?.trim() || 'unknown';
+}
+
+// ─── Turnstile ────────────────────────────────────────────────────────────────
+
 async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
   const secret = process.env.TURNSTILE_SECRET_KEY;
-  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-  if (!secret || !siteKey) {
-    return true;
-  }
+  // If Turnstile is not configured, skip validation in all envs.
+  // Remove this bypass once keys are set.
+  if (!secret) return true;
 
-  const payload = new URLSearchParams();
-  payload.append('secret', secret);
-  payload.append('response', token);
-  if (ip !== 'unknown') {
-    payload.append('remoteip', ip);
-  }
+  const payload = new URLSearchParams({
+    secret,
+    response: token,
+    ...(ip !== 'unknown' ? { remoteip: ip } : {}),
+  });
 
   try {
     const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
@@ -62,20 +84,28 @@ async function verifyTurnstile(token: string, ip: string): Promise<boolean> {
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: payload.toString(),
       cache: 'no-store',
+      signal: AbortSignal.timeout(5_000), // 5-second hard timeout
     });
 
-    if (!response.ok) {
-      return false;
-    }
+    if (!response.ok) return false;
 
     const data = (await response.json()) as { success?: boolean };
     return data.success === true;
   } catch {
+    // Network error or timeout — fail closed (reject the request)
     return false;
   }
 }
 
+// ─── Route handler ────────────────────────────────────────────────────────────
+
 export async function POST(request: Request) {
+  // Only allow the correct content-type
+  const contentType = request.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    return NextResponse.json({ message: 'Invalid request format.' }, { status: 415 });
+  }
+
   const ip = getClientIp(request);
 
   if (isRateLimited(ip)) {
@@ -85,71 +115,99 @@ export async function POST(request: Request) {
     );
   }
 
+  // Parse body — limit body size to 16 KB to prevent DoS
   let body: Record<string, unknown>;
   try {
-    const parsed = await request.json();
-    body = typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, unknown>) : {};
+    const raw = await request.text();
+    if (raw.length > 16_384) {
+      return NextResponse.json({ message: 'Request too large.' }, { status: 413 });
+    }
+    const parsed = JSON.parse(raw);
+    body =
+      typeof parsed === 'object' && parsed !== null
+        ? (parsed as Record<string, unknown>)
+        : {};
   } catch {
     return NextResponse.json({ message: 'Invalid request format.' }, { status: 400 });
   }
 
-  const name = cleanString(body?.name);
-  const email = cleanString(body?.email).toLowerCase();
-  const message = cleanString(body?.message);
+  // ── Honeypot (bot trap) ──
   const companyWebsite = cleanString(body?.companyWebsite);
-  const turnstileToken = cleanString(body?.turnstileToken);
-  const startedAt = Number(body?.startedAt);
-
   if (companyWebsite) {
-    return NextResponse.json({ message: 'Invalid submission.' }, { status: 400 });
+    // Return 200 to fool bots; data is silently discarded
+    return NextResponse.json({ ok: true });
   }
 
+  // ── Timing check (submitted too fast or form is stale) ──
+  const startedAt = Number(body?.startedAt);
   if (!startedAt || Number.isNaN(startedAt)) {
     return NextResponse.json({ message: 'Invalid submission.' }, { status: 400 });
   }
-
   const elapsed = Date.now() - startedAt;
-  if (elapsed < 2500 || elapsed > 24 * 60 * 60 * 1000) {
-    return NextResponse.json({ message: 'Please submit the form again.' }, { status: 400 });
+  if (elapsed < 2_500 || elapsed > 24 * 60 * 60 * 1_000) {
+    return NextResponse.json({ message: 'Please reload the page and try again.' }, { status: 400 });
   }
 
+  // ── Field validation ──
+  const name = cleanString(body?.name);
+  const email = cleanString(body?.email).toLowerCase();
+  const message = cleanString(body?.message);
+  const turnstileToken = cleanString(body?.turnstileToken);
+
   if (name.length < 2 || name.length > 80) {
-    return NextResponse.json({ message: 'Please enter a valid name.' }, { status: 400 });
+    return NextResponse.json({ message: 'Please enter a valid name (2–80 characters).' }, { status: 400 });
   }
 
   if (!isValidEmail(email) || email.length > 120) {
-    return NextResponse.json({ message: 'Please enter a valid email.' }, { status: 400 });
+    return NextResponse.json({ message: 'Please enter a valid email address.' }, { status: 400 });
   }
 
-  if (message.length < 10 || message.length > 4000) {
-    return NextResponse.json({ message: 'Please enter a project brief between 10 and 4000 characters.' }, { status: 400 });
+  if (message.length < 10 || message.length > 4_000) {
+    return NextResponse.json(
+      { message: 'Please enter a project brief between 10 and 4,000 characters.' },
+      { status: 400 },
+    );
   }
 
+  // ── CAPTCHA ──
   const turnstileOk = await verifyTurnstile(turnstileToken, ip);
   if (!turnstileOk) {
-    return NextResponse.json({ message: 'Captcha verification failed. Please retry.' }, { status: 400 });
+    return NextResponse.json(
+      { message: 'Captcha verification failed. Please try again.' },
+      { status: 400 },
+    );
   }
 
+  // ── Supabase insert ──
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  // Prefer a server-side service key (not exposed to the browser) for writes.
+  // Falls back to anon key so the route keeps working if the service key is not yet set.
+  const supabaseKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  if (!supabaseUrl || !supabaseAnonKey) {
+  if (!supabaseUrl || !supabaseKey) {
+    console.error('[contact] Supabase env vars not configured.');
     return NextResponse.json({ message: 'Server configuration is incomplete.' }, { status: 500 });
   }
 
-  const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-    },
+  const supabase = createClient(supabaseUrl, supabaseKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
   });
 
   const { error } = await supabase.from('contacts').insert([{ name, email, message }]);
 
   if (error) {
-    console.error('Contact insert failed:', error.message);
-    return NextResponse.json({ message: 'Unable to send message right now.' }, { status: 500 });
+    console.error('[contact] Insert failed:', error.message);
+    return NextResponse.json(
+      { message: 'Unable to send message right now. Please try again later.' },
+      { status: 500 },
+    );
   }
 
   return NextResponse.json({ ok: true });
+}
+
+// Block every method except POST
+export async function GET() {
+  return NextResponse.json({ message: 'Method not allowed.' }, { status: 405 });
 }
