@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
+import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 import { absoluteUrl, seoConfig } from '../lib/seo';
 
@@ -124,6 +125,7 @@ export default function RootLayout({
           </>
         )}
         {children}
+        <Analytics />
       </body>
     </html>
   );
