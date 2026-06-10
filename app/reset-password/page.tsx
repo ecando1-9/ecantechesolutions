@@ -17,6 +17,12 @@ export default function ResetPassword() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
 
   useEffect(() => {
+    if (!supabaseReset) {
+      setError('Supabase client is not configured. Please contact support.')
+      setLoading(false)
+      return
+    }
+
     // Check if we have a hash with recovery token
     if (typeof window !== 'undefined' && !window.location.hash) {
       setError('No reset token found. Please request a new link.')
@@ -82,6 +88,11 @@ export default function ResetPassword() {
       return
     }
     setLoading(true)
+    if (!supabaseReset) {
+      setError('Supabase client is not configured. Please contact support.')
+      setLoading(false)
+      return
+    }
     const { error } = await supabaseReset.auth.updateUser({ password })
 
     if (error) {
