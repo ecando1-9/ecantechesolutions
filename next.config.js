@@ -30,14 +30,15 @@ module.exports = (phase) => {
       key: 'Content-Security-Policy',
       value: [
         "default-src 'self'",
-        // Scripts: own origin, Google Tag Manager, Cloudflare Turnstile, Vercel Analytics
-        "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://challenges.cloudflare.com https://va.vercel-scripts.com",
+        // Scripts: own origin, Google Tag Manager, Cloudflare Turnstile, Vercel Analytics.
+        // 'unsafe-eval' is only enabled in local dev for Next.js HMR / Fast Refresh.
+        `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ''} https://www.googletagmanager.com https://challenges.cloudflare.com https://va.vercel-scripts.com`,
         // Styles: own origin + inline (Tailwind generates inline styles)
         "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
         // Fonts
         "font-src 'self' https://fonts.gstatic.com",
-        // Images: own origin, data URIs, Cloudinary, Unsplash, GitHub, res.cloudinary
-        "img-src 'self' data: https://res.cloudinary.com https://images.unsplash.com https://github.com https://avatars.githubusercontent.com",
+        // Images: own origin, data URIs, Cloudinary, Unsplash, GitHub, Charan Organics
+        "img-src 'self' data: https://res.cloudinary.com https://images.unsplash.com https://github.com https://avatars.githubusercontent.com https://learn.charanorganics.com",
         // Frames: Cloudflare Turnstile widget
         "frame-src https://challenges.cloudflare.com",
         // API calls: own origin, Supabase, Cloudflare Turnstile
@@ -62,6 +63,7 @@ module.exports = (phase) => {
         { protocol: 'https', hostname: 'images.unsplash.com' },
         { protocol: 'https', hostname: 'github.com' },
         { protocol: 'https', hostname: 'res.cloudinary.com' },
+        { protocol: 'https', hostname: 'learn.charanorganics.com' },
       ],
       // Resize images on-demand only; prevent SSRF via unlisted hostnames
       dangerouslyAllowSVG: false,
@@ -80,10 +82,18 @@ module.exports = (phase) => {
           source: '/(.*)',
           headers: securityHeaders,
         },
-        // Cache static assets aggressively
+        // Cache static assets aggressively in production (filenames are content-hashed).
+        // In dev, unhashed chunks (webpack.js, page.js, layout.js) must NOT be cached immutably.
         {
           source: '/_next/static/(.*)',
-          headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+          headers: [
+            {
+              key: 'Cache-Control',
+              value: isDev
+                ? 'no-store, no-cache, must-revalidate'
+                : 'public, max-age=31536000, immutable',
+            },
+          ],
         },
         // Never cache API responses
         {
@@ -96,13 +106,7 @@ module.exports = (phase) => {
       ];
     },
 
-    webpack: (config, { dev }) => {
-      if (dev) {
-        // Avoid intermittent filesystem cache rename errors on Windows during local dev.
-        config.cache = { type: 'memory' };
-      }
-      return config;
-    },
+    webpack: (config) => config,
   };
 
   return nextConfig;

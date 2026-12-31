@@ -1,8 +1,23 @@
 import type { Metadata, Viewport } from 'next';
+import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import Script from 'next/script';
 import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 import { absoluteUrl, seoConfig } from '../lib/seo';
+
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-plus-jakarta',
+  display: 'swap',
+});
 
 const geoMeta: Record<string, string> = {
   'geo.region': `${seoConfig.business.countryCode}-${seoConfig.business.regionCode}`,
@@ -20,8 +35,8 @@ if (seoConfig.business.latitude && seoConfig.business.longitude) {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#0b111b',
-  colorScheme: 'dark',
+  themeColor: '#ffffff',
+  colorScheme: 'light',
 };
 
 export const metadata: Metadata = {
@@ -69,7 +84,7 @@ export const metadata: Metadata = {
         url: seoConfig.ogImage,
         width: 1200,
         height: 630,
-        alt: `${seoConfig.siteName} - Web Development`,
+        alt: `${seoConfig.siteName} - E-Commerce Stores, Course Portals & Custom Software`,
       },
     ],
   },
@@ -105,7 +120,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en-IN">
+    <html lang="en-IN" className={`${inter.variable} ${plusJakartaSans.variable}`}>
       <body>
         {gaMeasurementId && (
           <>

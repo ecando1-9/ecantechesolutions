@@ -4,15 +4,17 @@ const FALLBACK_LNG = '78.4867';
 
 const defaultKeywords = [
   'software development company',
-  'web development company',
   'custom software development',
-  'android app development',
-  'windows application development',
-  'erp and crm development',
-  'startup software solutions',
-  'seo friendly website development',
-  'hyderabad software company',
-  'india web and app development',
+  'full-stack development',
+  'e-commerce development',
+  'LMS development',
+  'web application development',
+  'business automation solutions',
+  'software engineering studio',
+  'Next.js and Supabase developer',
+  'course portal development',
+  'API integrations and automation',
+  'hyderabad software engineering studio',
 ];
 
 function normalizeBaseUrl(url: string | undefined): string {
@@ -44,9 +46,9 @@ function parseKeywords(value: string | undefined): string[] {
 export const seoConfig = {
   siteName: 'EcanTech E-Solutions',
   siteUrl: normalizeBaseUrl(process.env.NEXT_PUBLIC_SITE_URL),
-  defaultTitle: 'EcanTech E-Solutions | Web, App, and Custom Software Development',
+  defaultTitle: 'EcanTech E-Solutions | Software Engineering Studio',
   defaultDescription:
-    'Premium websites and custom software solutions for growing businesses. We build web platforms, Android apps, Windows applications, ERP/CRM tools, and automation systems in an affordable range.',
+    'We design and build practical software—business websites, online stores, web and desktop applications, course portals, and workflow automation.',
   ogImage:
     'https://res.cloudinary.com/dwnpt7fdp/image/upload/v1767676082/ChatGPT_Image_Nov_17_2025_07_19_54_AM_jxpou0.png',
   locale: 'en_IN',

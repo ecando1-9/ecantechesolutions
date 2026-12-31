@@ -47,12 +47,21 @@ function cleanString(value: unknown): string {
     .trim();
 }
 
+const ALLOWED_PROJECT_TYPES = new Set([
+  'E-Commerce Store',
+  'Store + Course Portal',
+  'Custom Web/Mobile Software',
+  'Ongoing Tech Support',
+]);
+
 /**
- * Strict email check — rejects consecutive dots, TLDs shorter than 2 chars,
- * and anything that deviates from a <local>@<domain>.<tld> shape.
+ * Validate a WhatsApp / phone number: allows digits, spaces, +, -, parentheses
+ * and requires between 8 and 15 digits.
  */
-function isValidEmail(email: string): boolean {
-  return /^[^\s@+]+@[^\s@]+\.[a-z]{2,}$/i.test(email) && !email.includes('..');
+function isValidWhatsAppNumber(value: string): boolean {
+  if (!/^[+\d\s()-]+$/.test(value)) return false;
+  const digits = value.replace(/\D/g, '');
+  return digits.length >= 8 && digits.length <= 15;
 }
 
 function getClientIp(request: Request): string {
@@ -150,24 +159,42 @@ export async function POST(request: Request) {
 
   // ── Field validation ──
   const name = cleanString(body?.name);
-  const email = cleanString(body?.email).toLowerCase();
-  const message = cleanString(body?.message);
+  const businessName = cleanString(body?.businessName);
+  const whatsappNumber = cleanString(body?.whatsappNumber);
+  const projectType = cleanString(body?.projectType);
   const turnstileToken = cleanString(body?.turnstileToken);
 
   if (name.length < 2 || name.length > 80) {
     return NextResponse.json({ message: 'Please enter a valid name (2–80 characters).' }, { status: 400 });
   }
 
-  if (!isValidEmail(email) || email.length > 120) {
-    return NextResponse.json({ message: 'Please enter a valid email address.' }, { status: 400 });
-  }
-
-  if (message.length < 10 || message.length > 4_000) {
+  if (businessName.length < 2 || businessName.length > 120) {
     return NextResponse.json(
-      { message: 'Please enter a project brief between 10 and 4,000 characters.' },
+      { message: 'Please enter a valid business or brand name (2–120 characters).' },
       { status: 400 },
     );
   }
+
+  if (!isValidWhatsAppNumber(whatsappNumber) || whatsappNumber.length > 25) {
+    return NextResponse.json(
+      { message: 'Please enter a valid WhatsApp number (8–15 digits).' },
+      { status: 400 },
+    );
+  }
+
+  if (!ALLOWED_PROJECT_TYPES.has(projectType)) {
+    return NextResponse.json(
+      { message: 'Please select a valid project type.' },
+      { status: 400 },
+    );
+  }
+
+  const formattedContact = `WhatsApp: ${whatsappNumber}`;
+  const formattedMessage = [
+    `Business/Brand Name: ${businessName}`,
+    `Project Type: ${projectType}`,
+    `WhatsApp Number: ${whatsappNumber}`,
+  ].join('\n');
 
   // ── CAPTCHA ──
   const turnstileOk = await verifyTurnstile(turnstileToken, ip);
@@ -194,7 +221,9 @@ export async function POST(request: Request) {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
-  const { error } = await supabase.from('contacts').insert([{ name, email, message }]);
+  const { error } = await supabase
+    .from('contacts')
+    .insert([{ name, email: formattedContact, message: formattedMessage }]);
 
   if (error) {
     console.error('[contact] Insert failed:', error.message);

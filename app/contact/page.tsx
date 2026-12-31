@@ -1,11 +1,16 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
-import { absoluteUrl, seoConfig } from '../../lib/seo';
+import ContactForm from '@/components/contact-form';
+import FloatingWhatsApp from '@/components/floating-whatsapp';
+import { LinkedInIcon, MailIcon, MessageIcon, PhoneIcon } from '@/components/icons';
+import SiteFooter from '@/components/site-footer';
+import SiteHeader from '@/components/site-header';
+import { absoluteUrl, seoConfig } from '@/lib/seo';
+import { getWhatsAppHref } from '@/lib/whatsapp';
 
 export const metadata: Metadata = {
-  title: 'Contact Web Development Team',
+  title: 'Contact & Discuss Your Project',
   description:
-    'Contact EcanTech E-Solutions for premium website development and custom software projects including web platforms, Android apps, Windows apps, and ERP/CRM tools.',
+    'Contact EcanTech E-Solutions to discuss custom software development, D2C e-commerce platforms, gated LMS course portals, API integrations, or engineering opportunities.',
   keywords: seoConfig.keywords,
   alternates: {
     canonical: absoluteUrl('/contact'),
@@ -17,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: `Contact | ${seoConfig.siteName}`,
     description:
-      'Talk to our team about website development, mobile apps, desktop software, and custom business systems.',
+      'Discuss your project, request a custom quote, or connect directly via WhatsApp or email with EcanTech E-Solutions.',
     url: absoluteUrl('/contact'),
     siteName: seoConfig.siteName,
     locale: seoConfig.locale,
@@ -30,20 +35,12 @@ export const metadata: Metadata = {
       },
     ],
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: `Contact | ${seoConfig.siteName}`,
-    description:
-      'Contact EcanTech E-Solutions for custom software development in an affordable range.',
-    images: [seoConfig.ogImage],
-  },
-  robots: {
-    index: true,
-    follow: true,
-  },
 };
 
 export default function Contact() {
+  const whatsappHref = getWhatsAppHref();
+  const callHref = `tel:${seoConfig.business.phone.replace(/\s+/g, '')}`;
+
   const contactStructuredData = {
     '@context': 'https://schema.org',
     '@type': 'ContactPage',
@@ -51,28 +48,10 @@ export default function Contact() {
     url: absoluteUrl('/contact'),
     name: `Contact ${seoConfig.siteName}`,
     description:
-      'Contact page for project discussions about websites, web apps, Android apps, Windows software, ERP/CRM tools, and custom automation systems.',
+      'Contact page for EcanTech E-Solutions to discuss a project, request a quote, or connect with Yuvakiran Reddy.',
     inLanguage: 'en-IN',
-    isPartOf: {
-      '@id': absoluteUrl('/#website'),
-    },
-    about: {
-      '@id': absoluteUrl('/#organization'),
-    },
-    mainEntity: {
-      '@type': 'Organization',
-      name: seoConfig.siteName,
-      email: seoConfig.business.email,
-      telephone: seoConfig.business.phone,
-      areaServed: seoConfig.business.serviceArea,
-      sameAs: [seoConfig.social.linkedin, seoConfig.social.instagram],
-      address: {
-        '@type': 'PostalAddress',
-        addressLocality: seoConfig.business.city,
-        addressRegion: seoConfig.business.region,
-        addressCountry: seoConfig.business.countryName,
-      },
-    },
+    isPartOf: { '@id': absoluteUrl('/#website') },
+    about: { '@id': absoluteUrl('/#organization') },
   };
 
   return (
@@ -82,68 +61,69 @@ export default function Contact() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(contactStructuredData) }}
       />
 
-      <header className="site-header">
-        <div className="site-shell site-header-row">
-          <a href="/" className="site-logo-wrap">
-            <span className="site-logo-mark">
-              <Image
-                src="https://res.cloudinary.com/dwnpt7fdp/image/upload/v1767676082/ChatGPT_Image_Nov_17_2025_07_19_54_AM_jxpou0.png"
-                alt="EcanTech E-Solutions logo"
-                width={36}
-                height={36}
-                className="site-logo-emblem"
-                priority
-              />
-            </span>
-            <span className="site-logo-text">
-              <strong>EcanTech E-Solutions</strong>
-              <small>Website Engineering Studio</small>
-            </span>
-          </a>
-          <a href="/#contact" className="site-btn site-btn-sm">
-            Go to Inquiry Form
-          </a>
-        </div>
-      </header>
+      <SiteHeader />
 
-      <main className="site-section">
+      <main className="site-section site-contact-band" style={{ minHeight: 'calc(100vh - 72px)' }}>
         <div className="site-shell site-contact-grid">
           <section className="site-contact-panel">
-            <p className="site-kicker">CONTACT</p>
-            <h1 className="site-section-title">Let&apos;s build your next premium website.</h1>
+            <p className="site-kicker">Contact</p>
+            <h1 className="site-section-title">Start a conversation about your project.</h1>
             <p>
-              Share your requirement and we will propose structure, timeline, and scope recommendations based on your
-              business goals.
+              Share a few quick details and we will follow up directly on WhatsApp to understand what you need and propose a practical plan.
             </p>
-            <ul>
+            <p className="site-contact-trust">
+              Direct communication with Yuvakiran Reddy.
+            </p>
+
+            <ol className="site-next-steps">
               <li>
-                Email: <a href={`mailto:${seoConfig.business.email}`}>{seoConfig.business.email}</a>
+                <span>1</span>
+                Send the short 4-field enquiry form
               </li>
               <li>
-                Phone: <a href={`tel:${seoConfig.business.phone.replace(/\s+/g, '')}`}>{seoConfig.business.phone}</a>
+                <span>2</span>
+                Quick follow-up call or WhatsApp chat
               </li>
               <li>
-                LinkedIn:{' '}
+                <span>3</span>
+                Clear scope, timeline, and custom quote
+              </li>
+            </ol>
+
+            <ul className="site-contact-details">
+              <li>
+                <span className="site-contact-detail-icon"><MailIcon /></span>
+                <a href={`mailto:${seoConfig.business.email}`}>{seoConfig.business.email}</a>
+              </li>
+              <li>
+                <span className="site-contact-detail-icon"><PhoneIcon /></span>
+                <a href={callHref}>{seoConfig.business.phone}</a>
+              </li>
+              <li>
+                <span className="site-contact-detail-icon"><MessageIcon /></span>
+                <a
+                  href={whatsappHref}
+                  target={whatsappHref.startsWith('http') ? '_blank' : undefined}
+                  rel={whatsappHref.startsWith('http') ? 'noopener noreferrer' : undefined}
+                >
+                  WhatsApp Contact
+                </a>
+              </li>
+              <li>
+                <span className="site-contact-detail-icon"><LinkedInIcon /></span>
                 <a href={seoConfig.social.linkedin} target="_blank" rel="noopener noreferrer">
-                  EcanTech E-Solutions
+                  EcanTech E-Solutions on LinkedIn
                 </a>
               </li>
             </ul>
           </section>
 
-          <section className="site-contact-panel">
-            <p className="site-kicker">NEXT STEP</p>
-            <h2 className="site-section-title">Project discussion on your exact scope.</h2>
-            <p>
-              For detailed enquiries, use the project brief form on the homepage. It allows us to review your page
-              count, features, and budget quickly before we respond.
-            </p>
-            <a href="/#contact" className="site-btn" style={{ marginTop: '0.9rem', width: 'fit-content' }}>
-              Open Homepage Contact Form
-            </a>
-          </section>
+          <ContactForm source="contact-page" />
         </div>
       </main>
+
+      <SiteFooter />
+      <FloatingWhatsApp source="contact-page" />
     </div>
   );
 }

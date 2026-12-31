@@ -3,8 +3,8 @@
 import { useState, useEffect } from 'react'
 import { createClient, Session } from '@supabase/supabase-js'
 
-const SUPABASE_URL = 'https://udqjtjknqofraonzffgc.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkcWp0amtucW9mcmFvbnpmZmdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjIyNzgyNzUsImV4cCI6MjA3Nzg1NDI3NX0.BNQ7fcdnCusCn6iQ0_I-g0SaVuQzpO_VX_xrF5hysXo';
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://udqjtjknqofraonzffgc.supabase.co';
+const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVkcWp0amtucW9mcmFvbnpmZmdjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjIyNzgyNzUsImV4cCI6MjA3Nzg1NDI3NX0.BNQ7fcdnCusCn6iQ0_I-g0SaVuQzpO_VX_xrF5hysXo';
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 export default function Admin() {
@@ -1014,7 +1014,7 @@ export default function Admin() {
                 value={siteContentForm.trust_metrics}
                 onChange={(e) => setSiteContentForm({ ...siteContentForm, trust_metrics: e.target.value })}
                 rows={4}
-                placeholder={`40+|Pages delivered in a recent rollout\nINR 5K|Starter package entry point`}
+                placeholder={`300+|Products running live on Charan Organics\n12+|Software builds shipped`}
               />
             </div>
 
@@ -1085,7 +1085,7 @@ export default function Admin() {
                 value={siteContentForm.capability_message}
                 onChange={(e) => setSiteContentForm({ ...siteContentForm, capability_message: e.target.value })}
                 rows={4}
-                placeholder="We can build any custom software at affordable pricing."
+                placeholder="End-to-end e-commerce stores, course portals, and custom software built to scale."
               />
             </div>
 
@@ -1101,13 +1101,13 @@ export default function Admin() {
             </div>
 
             <div className="form-group">
-              <label htmlFor="pricing-cards">Pricing Cards (one per line: Title|Price|Description|Point1;Point2;Point3)</label>
+              <label htmlFor="pricing-cards">Legacy Field (Unused on Public Site)</label>
               <textarea
                 id="pricing-cards"
                 value={siteContentForm.pricing_cards}
                 onChange={(e) => setSiteContentForm({ ...siteContentForm, pricing_cards: e.target.value })}
-                rows={5}
-                placeholder={`Starter Website|From INR 5,000|Best for fast launch.|5-8 sections;Responsive design;Basic SEO`}
+                rows={3}
+                placeholder="Public site uses Request a Quote / Book a Strategy Call CTAs with no displayed pricing."
               />
             </div>
 

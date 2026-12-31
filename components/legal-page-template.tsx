@@ -1,5 +1,6 @@
-import Image from 'next/image';
-import Link from 'next/link';
+import FloatingWhatsApp from '@/components/floating-whatsapp';
+import SiteFooter from '@/components/site-footer';
+import SiteHeader from '@/components/site-header';
 import { seoConfig } from '@/lib/seo';
 
 type LegalSection = {
@@ -25,31 +26,9 @@ export default function LegalPageTemplate({
 }: LegalPageTemplateProps) {
   return (
     <div className="site-root">
-      <header className="site-header">
-        <div className="site-shell site-header-row">
-          <Link href="/" className="site-logo-wrap">
-            <span className="site-logo-mark">
-              <Image
-                src={seoConfig.ogImage}
-                alt="EcanTech E-Solutions logo"
-                width={36}
-                height={36}
-                className="site-logo-emblem"
-                priority
-              />
-            </span>
-            <span className="site-logo-text">
-              <strong>EcanTech E-Solutions</strong>
-              <small>Software Engineering Studio</small>
-            </span>
-          </Link>
-          <Link href="/#contact" className="site-btn site-btn-sm">
-            Start Project
-          </Link>
-        </div>
-      </header>
+      <SiteHeader />
 
-      <main className="site-section">
+      <main className="site-section site-section-muted">
         <div className="site-shell site-legal-shell">
           <p className="site-kicker">{kicker}</p>
           <h1 className="site-section-title">{title}</h1>
@@ -83,6 +62,9 @@ export default function LegalPageTemplate({
           </div>
         </div>
       </main>
+
+      <SiteFooter />
+      <FloatingWhatsApp source="legal-page" />
     </div>
   );
 }

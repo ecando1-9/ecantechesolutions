@@ -4,12 +4,12 @@ import { seoConfig } from '../lib/seo';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: seoConfig.siteName,
-    short_name: 'EcanTech',
+    short_name: 'EcanTech E-Solutions',
     description: seoConfig.defaultDescription,
     start_url: '/',
     display: 'standalone',
-    background_color: '#0b111b',
-    theme_color: '#0b111b',
+    background_color: '#ffffff',
+    theme_color: '#1d4ed8',
     lang: 'en-IN',
     icons: [
       {
