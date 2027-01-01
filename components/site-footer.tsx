@@ -24,7 +24,7 @@ export default function SiteFooter() {
             <p className="site-footer-heading">Explore</p>
             <ul className="site-footer-list">
               <li><Link href="/#what-we-build">What We Build</Link></li>
-              <li><Link href="/#work">Our Work</Link></li>
+              <li><Link href="/projects">All Projects &amp; Skills</Link></li>
               <li><Link href="/work/charan-organics">Charan Organics Case Study</Link></li>
               <li><Link href="/#capabilities">Technical Capabilities</Link></li>
               <li><Link href="/#about">About</Link></li>

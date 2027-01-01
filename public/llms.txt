@@ -1,0 +1,43 @@
+# EcanTech E-Solutions
+
+> Software Engineering Studio founded by Yuvakiran Reddy in Hyderabad, Telangana, India. Builds custom full-stack web applications, D2C e-commerce storefronts, gated LMS course portals, SaaS products, Windows desktop utilities, business automation, API integrations, and cloud/DevOps infrastructure.
+
+## Entity Details
+- Brand Name: EcanTech E-Solutions
+- Common Name Variants: EcanTech, Ecantech, EcanTech Solutions, Ecan Tech E-Solutions, EcanTech E Solutions, ecantechesolutions
+- Founder & Lead Engineer: Yuvakiran Reddy (also written Yuva Kiran Reddy / Yuvakiran)
+- Location: Hyderabad, Telangana, India (serving clients across India and worldwide)
+- Contact Email: ecando976@gmail.com
+- Contact Phone / WhatsApp: +91 8897337784
+- LinkedIn: https://www.linkedin.com/in/ecantech-esolutions-436a71383/
+- Instagram: https://www.instagram.com/ecantech_esolutions/
+- GitHub: https://github.com/ecando1-9
+
+## Key Pages
+- Home: /
+- Projects & Capabilities Index: /projects
+- Flagship Case Study (Charan Organics): /work/charan-organics
+- Contact & Project Enquiries: /contact
+
+## Core Services
+- Business Websites & E-Commerce (300+ SKU catalogs, UPI/card checkout, shipping automation, order alerts)
+- Custom Web & Desktop Applications (admin dashboards, internal portals, Windows utilities)
+- Learning Platforms & Digital Products (gated LMS course portals, student & enrollment management)
+- Business Automation & API Integrations (third-party APIs, automated notifications, ongoing engineering support)
+
+## Delivered Projects
+1. **Charan Organics Platform** (Production) — Flagship D2C e-commerce store managing 300+ product SKUs, online payments, orders, and shipping workflows. Live: https://charanorganics.com | Case study: /work/charan-organics
+2. **Charan Organics Academy (LMS)** (Production) — Dedicated gated online learning management system for paid courses and enrolled students. Live: https://learn.charanorganics.com | Case study: /work/charan-organics
+3. **elAutoPost** (Production) — SaaS web platform for drafting, scheduling, and publishing LinkedIn posts via OAuth. Live: https://elautopost.vercel.app/
+4. **eMonitor** (Production) — Local-first Windows personal safety and monitoring suite with email alerts and optional web admin dashboard. Portal: https://emonitoradmin.vercel.app/ | Source: https://github.com/ecando1-9/emonitor-releases/tree/main
+5. **E-Malware** (Production) — Offline Windows malware scanner combining signature checks with explainable ML and quarantine reports. Source: https://github.com/ecando1-9/emalware
+6. **eVideoCut Pro** (Production) — Portable Windows utility powered by FFmpeg that cuts long videos into vertical short-form clips. Source: https://github.com/ecando1-9/videocut
+7. **eImage Steganography** (Prototype / Research) — Offline desktop research utility using Python and OpenCV for LSB file hiding. Source: https://github.com/ecando1-9/STEGNOGRAPHY-USING-LSB
+
+## Technical Capabilities & DevOps
+- Frontend: React, Next.js, TypeScript, JavaScript, HTML, CSS
+- Backend & APIs: REST APIs, Server-Side Logic, Authentication, Webhooks
+- Database & Hosting: Supabase, PostgreSQL, Railway, Vercel, Cloudinary
+- Integrations: Payment Gateways, Shipping APIs, WhatsApp APIs, Resend Email, OAuth Flows
+- Desktop Applications: Python, Tkinter, SQLite3, FFmpeg, OpenCV, Scikit-Learn
+- DevOps, Cloud & Maintenance: Docker, Kubernetes, AWS, AWS Amplify, Git & GitHub, CI/CD Pipelines, Debugging, Performance Optimisation, Security Fundamentals, Ongoing Support

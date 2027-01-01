@@ -3,18 +3,34 @@ const FALLBACK_LAT = '17.3850';
 const FALLBACK_LNG = '78.4867';
 
 const defaultKeywords = [
-  'software development company',
+  'EcanTech E-Solutions',
+  'EcanTech',
+  'Ecantech Solutions',
+  'Ecan Tech E-Solutions',
+  'Yuvakiran Reddy',
+  'Yuvakiran Reddy developer',
+  'software engineering studio India',
+  'software development company Hyderabad',
   'custom software development',
-  'full-stack development',
+  'full-stack developer India',
   'e-commerce development',
+  'D2C storefront development',
   'LMS development',
-  'web application development',
-  'business automation solutions',
-  'software engineering studio',
-  'Next.js and Supabase developer',
   'course portal development',
-  'API integrations and automation',
-  'hyderabad software engineering studio',
+  'web application development',
+  'Windows desktop application development',
+  'business automation solutions',
+  'API integrations',
+  'DevOps engineer AWS Docker Kubernetes',
+  'AWS Amplify deployment',
+  'Next.js React developer',
+  'Charan Organics platform developer',
+  'Charan Organics Academy LMS',
+  'elAutoPost LinkedIn automation',
+  'eMonitor Windows security',
+  'E-Malware offline scanner',
+  'eVideoCut Pro',
+  'eImage Steganography',
 ];
 
 function normalizeBaseUrl(url: string | undefined): string {
@@ -40,15 +56,34 @@ function parseKeywords(value: string | undefined): string[] {
     .map((item) => item.trim())
     .filter(Boolean);
 
-  return parsed.length > 0 ? parsed : defaultKeywords;
+  return parsed.length > 0 ? Array.from(new Set([...parsed, ...defaultKeywords])) : defaultKeywords;
 }
 
 export const seoConfig = {
   siteName: 'EcanTech E-Solutions',
+  alternateNames: [
+    'EcanTech',
+    'Ecantech',
+    'EcanTech Solutions',
+    'Ecan Tech E-Solutions',
+    'EcanTech E Solutions',
+    'ecantechesolutions',
+    'E-CanTech',
+  ],
+  founder: {
+    name: 'Yuvakiran Reddy',
+    alternateNames: [
+      'Yuvakiran',
+      'Yuva Kiran Reddy',
+      'Yuvakiran Reddy EcanTech',
+      'Yuvakiran Reddy Developer',
+    ],
+    jobTitle: 'Founder & Lead Engineer',
+  },
   siteUrl: normalizeBaseUrl(process.env.NEXT_PUBLIC_SITE_URL),
-  defaultTitle: 'EcanTech E-Solutions | Software Engineering Studio',
+  defaultTitle: 'EcanTech E-Solutions | Software Engineering Studio by Yuvakiran Reddy',
   defaultDescription:
-    'We design and build practical software—business websites, online stores, web and desktop applications, course portals, and workflow automation.',
+    'EcanTech E-Solutions, founded by Yuvakiran Reddy in Hyderabad, India, builds custom software, e-commerce stores, LMS course portals, SaaS apps, Windows tools, API automation, and AWS/Docker/Kubernetes cloud solutions.',
   ogImage:
     'https://res.cloudinary.com/dwnpt7fdp/image/upload/v1767676082/ChatGPT_Image_Nov_17_2025_07_19_54_AM_jxpou0.png',
   locale: 'en_IN',
@@ -71,6 +106,7 @@ export const seoConfig = {
   social: {
     linkedin: 'https://www.linkedin.com/in/ecantech-esolutions-436a71383/',
     instagram: 'https://www.instagram.com/ecantech_esolutions/',
+    github: 'https://github.com/ecando1-9',
   },
 };
 

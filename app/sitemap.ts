@@ -11,8 +11,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
     {
       url: absoluteUrl('/'),
       lastModified: now,
-      changeFrequency: 'daily',
+      changeFrequency: 'weekly',
       priority: 1,
+    },
+    {
+      url: absoluteUrl('/projects'),
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.95,
     },
     {
       url: absoluteUrl('/work/charan-organics'),
@@ -24,13 +30,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: absoluteUrl('/contact'),
       lastModified: now,
       changeFrequency: 'monthly',
-      priority: 0.8,
+      priority: 0.85,
     },
     ...legalPages.map((path) => ({
       url: absoluteUrl(path),
       lastModified: now,
       changeFrequency: 'yearly' as const,
-      priority: 0.5,
+      priority: 0.4,
     })),
   ];
 }

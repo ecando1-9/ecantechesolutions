@@ -27,6 +27,7 @@ import { absoluteUrl, seoConfig } from '@/lib/seo';
 import {
   CHARAN_CASE_STUDY,
   ENGINEERING_JOURNEY,
+  PORTFOLIO_PROJECTS,
   SERVICE_CATEGORIES,
   STUDIO_BRAND,
   STUDIO_FAQS,
@@ -85,6 +86,8 @@ export default function Home() {
   const callHref = `tel:${seoConfig.business.phone.replace(/\s+/g, '')}`;
   const whatsappHref = getWhatsAppHref();
 
+  const allSkills = Array.from(new Set(TECHNICAL_CAPABILITIES.flatMap((g) => g.items)));
+
   const structuredData = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -93,6 +96,7 @@ export default function Home() {
         '@id': absoluteUrl('/#website'),
         url: absoluteUrl('/'),
         name: seoConfig.siteName,
+        alternateName: seoConfig.alternateNames,
         inLanguage: 'en-IN',
       },
       {
@@ -110,20 +114,47 @@ export default function Home() {
         '@type': 'Organization',
         '@id': absoluteUrl('/#organization'),
         name: STUDIO_BRAND.name,
+        alternateName: seoConfig.alternateNames,
         url: absoluteUrl('/'),
         logo: seoConfig.ogImage,
         email: seoConfig.business.email,
         telephone: seoConfig.business.phone,
         founder: { '@id': absoluteUrl('/#founder') },
-        sameAs: [seoConfig.social.linkedin, seoConfig.social.instagram],
+        knowsAbout: allSkills,
+        sameAs: [
+          seoConfig.social.linkedin,
+          seoConfig.social.instagram,
+          seoConfig.social.github,
+        ],
       },
       {
         '@type': 'Person',
         '@id': absoluteUrl('/#founder'),
-        name: STUDIO_BRAND.founder,
-        jobTitle: 'Founder & Lead Engineer',
+        name: seoConfig.founder.name,
+        alternateName: seoConfig.founder.alternateNames,
+        jobTitle: seoConfig.founder.jobTitle,
         worksFor: { '@id': absoluteUrl('/#organization') },
-        sameAs: [seoConfig.social.linkedin],
+        knowsAbout: allSkills,
+        sameAs: [seoConfig.social.linkedin, seoConfig.social.github],
+      },
+      {
+        '@type': 'ItemList',
+        '@id': absoluteUrl('/#projects'),
+        name: 'Software Projects by EcanTech E-Solutions',
+        itemListElement: PORTFOLIO_PROJECTS.map((project, index) => ({
+          '@type': 'ListItem',
+          position: index + 1,
+          item: {
+            '@type': 'SoftwareApplication',
+            name: project.name,
+            description: project.summary,
+            url: project.caseStudyUrl
+              ? absoluteUrl(project.caseStudyUrl)
+              : project.liveUrl || project.githubUrl || absoluteUrl('/projects'),
+            author: { '@id': absoluteUrl('/#founder') },
+            creator: { '@id': absoluteUrl('/#organization') },
+          },
+        })),
       },
       {
         '@type': seoConfig.business.type,
@@ -359,6 +390,13 @@ export default function Home() {
             </div>
 
             <PortfolioSection />
+
+            <div style={{ marginTop: '2rem' }}>
+              <Link href="/projects" className="site-inline-link">
+                <span>Browse full projects &amp; capabilities page</span>
+                <ArrowRightIcon />
+              </Link>
+            </div>
           </div>
         </section>
 

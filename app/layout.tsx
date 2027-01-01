@@ -35,7 +35,7 @@ if (seoConfig.business.latitude && seoConfig.business.longitude) {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  themeColor: '#ffffff',
+  themeColor: '#0b1528',
   colorScheme: 'light',
 };
 
@@ -51,7 +51,10 @@ export const metadata: Metadata = {
   publisher: seoConfig.siteName,
   category: 'Software Development Services',
   classification: 'Web, mobile, and custom software development',
-  authors: [{ name: seoConfig.siteName, url: absoluteUrl('/') }],
+  authors: [
+    { name: seoConfig.founder.name, url: seoConfig.social.linkedin },
+    { name: seoConfig.siteName, url: absoluteUrl('/') },
+  ],
   description: seoConfig.defaultDescription,
   keywords: seoConfig.keywords,
   alternates: {
